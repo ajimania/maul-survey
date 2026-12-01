@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>양파잼, 어떻게 먹고 있나요? — 함양 양파잼 후기</title>
+<meta name="description" content="11월 5일 팝업에서 함양 양파잼을 사 간 분들께 묻습니다. 3분이면 끝납니다.">
+<meta property="og:title" content="양파잼, 어떻게 먹고 있나요?">
+<meta property="og:description" content="함양 양파잼을 어떻게 먹고 있는지 3분만 들려주세요.">
+<meta name="robots" content="noindex">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF5EA;
+  --card:#FFFDF7;
+  --line:#DBD2C0;
+  --line-soft:#E8E1D2;
+  --ink:#4A3D2E;
+  --ink-soft:#6E6152;
+  --muted:#9A9081;
+  --green:#5C6B3F;
+  --green-soft:#EDF0E4;
+  --gold:#D9A63C;
+  --brick:#BE4A2F;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color:var(--ink);background:var(--paper);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;letter-spacing:-.2px;
+}
+#app{
+  max-width:440px;margin:0 auto;min-height:100dvh;
+  display:flex;flex-direction:column;
+  padding:0 22px calc(34px + env(safe-area-inset-bottom));
+}
+.top{display:flex;align-items:center;gap:12px;margin:16px 0 2px;flex:none;min-height:26px;}
+.navback{
+  display:flex;align-items:center;gap:4px;flex:none;
+  background:none;border:none;padding:4px 2px;cursor:pointer;
+  font-family:inherit;font-size:13px;color:var(--muted);letter-spacing:-.2px;
+}
+.navback svg{width:14px;height:14px;}
+.navback:active{color:var(--ink);}
+.navback[hidden]{display:none;}
+.bar{height:2px;background:var(--line-soft);overflow:hidden;flex:1;}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .5s cubic-bezier(.3,.9,.3,1);}
+
+.screen{display:none;flex:1;flex-direction:column;justify-content:flex-start;padding:22px 0 8px;}
+.screen.on{display:flex;animation:rise .45s cubic-bezier(.2,.9,.3,1);}
+@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none;}}
+
+/* ── 표지 · 완료 ── */
+.cover-eyebrow{font-size:12.5px;color:var(--muted);letter-spacing:0;margin-top:18px;}
+.cover-onion{width:76px;display:block;margin:34px 0 22px;}
+.cover-title{font-size:30px;font-weight:800;line-height:1.4;letter-spacing:-1.2px;word-break:keep-all;}
+.cover-title em{font-style:normal;color:var(--brick);}
+.cover-body{margin-top:24px;padding-top:24px;border-top:1px solid var(--line);}
+.cover-body p{font-size:15px;line-height:1.9;color:var(--ink-soft);word-break:keep-all;margin-bottom:12px;}
+.done-title{font-size:26px;font-weight:800;letter-spacing:-1px;margin-top:6px;}
+
+/* ── 문항 ── */
+.q{font-size:18px;font-weight:700;line-height:1.55;letter-spacing:-.5px;word-break:keep-all;margin-top:38px;text-wrap:balance;}
+.q.first{margin-top:2px;}
+.q.minor{font-size:15.5px;font-weight:600;margin-top:30px;}
+.sub{color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:8px;word-break:keep-all;}
+[hidden]{display:none !important;}
+
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.opt{
+  font-family:inherit;font-size:15.5px;color:var(--ink);letter-spacing:-.2px;
+  background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:17px 18px;text-align:left;cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.opt:active{background:#F3EEE1;}
+.opt.sel{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+.row{display:flex;gap:6px;margin-top:12px;}
+.row .opt{flex:1;min-width:0;text-align:center;font-size:13.5px;padding:14px 4px;line-height:1.4;}
+.row.five .opt{font-size:12.5px;padding:14px 2px;letter-spacing:-.4px;}
+.row.five .opt small{display:block;font-size:10.5px;margin-top:2px;opacity:.7;}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
+.chip{
+  background:var(--card);border:1px solid var(--line);border-radius:99px;
+  padding:12px 17px;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink);
+  letter-spacing:-.2px;transition:background .15s,border-color .15s,color .15s;
+}
+.chip.sel{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;}
+
+textarea,input[type=text],input[type=tel]{
+  width:100%;margin-top:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:3px;padding:16px;
+  font-family:inherit;font-size:16px;line-height:1.65;color:var(--ink);letter-spacing:-.2px;
+}
+textarea{resize:none;min-height:112px;}
+textarea.short{min-height:80px;}
+textarea::placeholder,input::placeholder{color:#C3BAA8;}
+textarea:focus,input:focus{outline:none;border-color:var(--green);}
+.err{color:#B4533F;font-size:13px;line-height:1.6;margin-top:10px;}
+
+.cta{
+  margin-top:30px;width:100%;font-family:inherit;font-size:16px;font-weight:600;
+  letter-spacing:-.2px;background:var(--ink);color:#fff;border:none;border-radius:3px;
+  padding:18px;cursor:pointer;transition:opacity .15s;flex:none;
+}
+.cta:active{opacity:.82;}
+.cta[disabled]{background:var(--line);color:#fff;cursor:default;}
+.skip{
+  display:block;margin:14px auto 0;background:none;border:none;
+  font-family:inherit;font-size:13.5px;color:var(--muted);
+  text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px 14px;
+}
+
+/* ── 별점 ── */
+.stars{display:flex;justify-content:center;gap:10px;margin-top:22px;}
+.star{background:none;border:none;cursor:pointer;padding:2px;line-height:0;}
+.star svg{width:38px;height:38px;}
+.star path{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;}
+.star.lit path{fill:var(--gold);stroke:var(--gold);}
+.lbl{font-size:13px;font-weight:600;color:var(--ink-soft);margin-top:26px;letter-spacing:0;}
+.lbl small{font-weight:400;color:var(--muted);margin-left:4px;}
+
+/* ── 사진 ── */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;}
+.ph{
+  position:relative;aspect-ratio:1/1;border-radius:3px;overflow:hidden;
+  border:1px solid var(--line);background:var(--card);
+}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.ph.busy img{opacity:.45;}
+.ph .st{
+  position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;
+  font-size:11px;color:#fff;background:rgba(74,61,46,.7);letter-spacing:0;
+}
+.ph .rm{
+  position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;
+  border:none;background:rgba(74,61,46,.78);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.ph .rm svg{width:12px;height:12px;}
+.ph.add{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  border-style:dashed;border-color:#C9BFAB;color:var(--ink-soft);cursor:pointer;
+  font-family:inherit;font-size:12.5px;letter-spacing:0;
+}
+.ph.add svg{width:22px;height:22px;}
+.ph.add:active{background:#F3EEE1;}
+
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:auto;padding-top:34px;line-height:1.8;letter-spacing:0;}
+.demo{
+  position:fixed;top:0;left:0;right:0;z-index:9;text-align:center;
+  font-size:11px;padding:3px;background:var(--brick);color:#fff;letter-spacing:0;
+}
+</style>
+</head>
+<body>
+
+<main id="app">
+  <header class="top">
+    <button class="navback" id="backBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>이전
+    </button>
+    <div class="bar"><i id="prog"></i></div>
+  </header>
+
+  <!-- 표지 -->
+  <section class="screen on" id="s-cover">
+    <p class="cover-eyebrow">함양 양파잼 · 11월 5일 팝업</p>
+    <svg class="cover-onion" id="coverOnion" viewBox="0 0 64 68" aria-hidden="true"></svg>
+    <h1 class="cover-title">양파잼,<br>어떻게 <em>먹고 있나요?</em></h1>
+    <div class="cover-body">
+      <p>11월 5일 팝업에서 함양 양파잼을 사 간 분들께 묻습니다. 3분이면 끝납니다.</p>
+      <p>남겨준 의견은 양파잼을 개발하고, 더 많은 사람이 양파잼을 만날 수 있게 알리는 데 씁니다.</p>
+    </div>
+    <button class="cta" id="startBtn">시작하기</button>
+  </section>
+
+  <!-- 1 -->
+  <section class="screen" id="s-eaten">
+    <h2 class="q first">양파잼을 얼마나 먹었나요?</h2>
+    <div class="opts" data-key="eaten">
+      <button class="opt" data-v="all">다 먹었어요</button>
+      <button class="opt" data-v="most">절반 넘게 먹었어요</button>
+      <button class="opt" data-v="some">조금 먹었어요</button>
+      <button class="opt" data-v="unopened">아직 열지 않았어요</button>
+      <button class="opt" data-v="gift">선물했어요</button>
+    </div>
+  </section>
+
+  <!-- 1-a 아직 열지 않음 -->
+  <section class="screen" id="s-unopened">
+    <h2 class="q first">아직 열지 않은 이유가 있나요?</h2>
+    <div class="opts" data-key="unopened_reason">
+      <button class="opt" data-v="saving">아껴두고 있어요</button>
+      <button class="opt" data-v="howto">어떻게 먹을지 몰라서</button>
+      <button class="opt" data-v="forgot">잊고 있었어요</button>
+      <button class="opt" data-v="other">다른 이유가 있어요</button>
+    </div>
+  </section>
+
+  <!-- 1-b 선물 -->
+  <section class="screen" id="s-gift">
+    <h2 class="q first">받은 분이 뭐라고 했나요?</h2>
+    <textarea id="giftText" maxlength="300" placeholder="들은 이야기가 있으면 적어주세요"></textarea>
+    <button class="cta" id="giftNext">다음</button>
+  </section>
+
+  <!-- 2 -->
+  <section class="screen" id="s-uses">
+    <h2 class="q first">무엇과 함께 먹었나요?</h2>
+    <p class="sub">여러 개 고를 수 있습니다.</p>
+    <div class="chips" data-multi="uses">
+      <button class="chip" data-v="bread">빵·토스트</button>
+      <button class="chip" data-v="sandwich">샌드위치·버거</button>
+      <button class="chip" data-v="cheese">치즈·크래커</button>
+      <button class="chip" data-v="meat">고기 요리</button>
+      <button class="chip" data-v="sauce">볶음·파스타 양념</button>
+      <button class="chip" data-v="egg">계란 요리</button>
+      <button class="chip" data-v="yogurt">요거트</button>
+      <button class="chip" data-v="spoon">그냥 떠먹었어요</button>
+      <button class="chip" data-v="other">기타</button>
+    </div>
+    <input type="text" id="usesOther" maxlength="80" placeholder="무엇과 먹었는지 적어주세요" hidden>
+    <button class="cta" id="usesNext" disabled>다음</button>
+  </section>
+
+  <!-- 3 -->
+  <section class="screen" id="s-combo">
+    <h2 class="q first">가장 맛있었던 조합을 알려주세요.</h2>
+    <textarea id="comboText" maxlength="300" placeholder="무엇과 어떻게 먹었는지 적어주세요"></textarea>
+    <button class="cta" id="comboNext" disabled>다음</button>
+    <button class="skip" id="comboSkip">건너뛰기</button>
+  </section>
+
+  <!-- 4 -->
+  <section class="screen" id="s-photo">
+    <h2 class="q first">먹은 사진이 있으면 올려주세요.</h2>
+    <p class="sub">3장까지 올릴 수 있습니다.</p>
+    <div class="photos" id="photos"></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <p class="err" id="photoErr" hidden></p>
+    <button class="cta" id="photoNext" disabled>다음</button>
+    <button class="skip" id="photoSkip">건너뛰기</button>
+  </section>
+
+  <!-- 5 -->
+  <section class="screen" id="s-taste">
+    <h2 class="q first">맛은 어땠나요?</h2>
+    <div class="stars" id="stars" role="radiogroup" aria-label="맛 별점"></div>
+    <p class="lbl">단맛</p>
+    <div class="row" data-key="sweet">
+      <button class="opt" data-v="less">덜 달았으면</button>
+      <button class="opt" data-v="good">딱 좋아요</button>
+      <button class="opt" data-v="more">더 달았으면</button>
+    </div>
+    <p class="lbl">양<small>140g</small></p>
+    <div class="row" data-key="amount">
+      <button class="opt" data-v="small">적어요</button>
+      <button class="opt" data-v="good">적당해요</button>
+      <button class="opt" data-v="big">많아요</button>
+    </div>
+    <p class="lbl">가격<small>9,000원</small></p>
+    <div class="row" data-key="price">
+      <button class="opt" data-v="high">비싸요</button>
+      <button class="opt" data-v="good">적당해요</button>
+      <button class="opt" data-v="low">싸요</button>
+    </div>
+    <button class="cta" id="tasteNext" disabled>다음</button>
+  </section>
+
+  <!-- 6 -->
+  <section class="screen" id="s-oneline">
+    <h2 class="q first">아직 안 먹어본 사람에게 양파잼을 한마디로 소개한다면?</h2>
+    <textarea id="oneText" class="short" maxlength="120" placeholder="한 줄이면 충분합니다"></textarea>
+    <button class="cta" id="oneNext" disabled>다음</button>
+    <button class="skip" id="oneSkip">건너뛰기</button>
+  </section>
+
+  <!-- 7 -->
+  <section class="screen" id="s-rebuy">
+    <h2 class="q first">12월에 온라인 판매를 시작합니다.<br>다시 살 생각이 있나요?</h2>
+    <div class="opts" data-key="rebuy">
+      <button class="opt" data-v="sure">꼭 살 거예요</button>
+      <button class="opt" data-v="maybe">아마 살 것 같아요</button>
+      <button class="opt" data-v="unsure">잘 모르겠어요</button>
+      <button class="opt" data-v="no">안 살 것 같아요</button>
+    </div>
+    <div id="rebuyYes" hidden>
+      <h3 class="q minor">한 번에 몇 병 살 것 같나요?</h3>
+      <div class="row" data-key="rebuy_qty">
+        <button class="opt" data-v="1">1병</button>
+        <button class="opt" data-v="2">2병</button>
+        <button class="opt" data-v="3+">3병 이상</button>
+      </div>
+      <h3 class="q minor">누가 먹을 건가요?</h3>
+      <div class="row" data-key="rebuy_for">
+        <button class="opt" data-v="self">내가 먹어요</button>
+        <button class="opt" data-v="gift">선물해요</button>
+        <button class="opt" data-v="both">둘 다</button>
+      </div>
+      <h3 class="q minor">140g 한 병에 얼마까지 낼 수 있나요?</h3>
+      <div class="row five" data-key="wtp" data-int>
+        <button class="opt" data-v="8000">8,000원</button>
+        <button class="opt" data-v="9000">9,000원</button>
+        <button class="opt" data-v="10000">10,000원</button>
+        <button class="opt" data-v="11000">11,000원</button>
+        <button class="opt" data-v="12000">12,000원<small>이상</small></button>
+      </div>
+    </div>
+    <div id="rebuyNo" hidden>
+      <h3 class="q minor">이유를 알려주세요.</h3>
+      <textarea id="noText" class="short" maxlength="300" placeholder="적지 않고 넘어가도 됩니다"></textarea>
+    </div>
+    <button class="cta" id="rebuyNext" disabled>다음</button>
+  </section>
+
+  <!-- 8 -->
+  <section class="screen" id="s-improve">
+    <h2 class="q first">바뀌면 좋을 점이 있나요?</h2>
+    <p class="sub">여러 개 고를 수 있습니다.</p>
+    <div class="chips" data-multi="improve" data-solo="none">
+      <button class="chip" data-v="sweet">단맛</button>
+      <button class="chip" data-v="texture">식감</button>
+      <button class="chip" data-v="amount">용량</button>
+      <button class="chip" data-v="jar">병과 뚜껑</button>
+      <button class="chip" data-v="price">가격</button>
+      <button class="chip" data-v="shelf">보관 기한</button>
+      <button class="chip" data-v="howto">먹는 법 안내</button>
+      <button class="chip" data-v="none">없어요</button>
+    </div>
+    <h3 class="q minor">더 하고 싶은 말</h3>
+    <textarea id="improveText" class="short" maxlength="500" placeholder="적지 않고 넘어가도 됩니다"></textarea>
+    <button class="cta" id="improveNext" disabled>다음</button>
+  </section>
+
+  <!-- 9 -->
+  <section class="screen" id="s-last">
+    <h2 class="q first">남겨준 후기와 사진을 인스타그램과 판매 페이지에 소개해도 될까요?</h2>
+    <div class="opts" data-key="consent" data-bool>
+      <button class="opt" data-v="true">소개해도 돼요</button>
+      <button class="opt" data-v="false">설문 자료로만 써주세요</button>
+    </div>
+    <div id="nameBox" hidden>
+      <h3 class="q minor">후기에 적을 이름</h3>
+      <p class="sub">비워두면 '익명'으로 적습니다.</p>
+      <input type="text" id="nameInput" maxlength="20" placeholder="이름이나 별명" autocomplete="off">
+    </div>
+    <h2 class="q">온라인 판매가 시작되면 문자로 알려드릴까요?</h2>
+    <div class="opts" data-key="notify" data-bool>
+      <button class="opt" data-v="true">네, 알려주세요</button>
+      <button class="opt" data-v="false">아니요</button>
+    </div>
+    <div id="phoneBox" hidden>
+      <input type="tel" id="phoneInput" maxlength="13" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel">
+      <p class="sub">번호는 온라인 판매 소식을 보내는 데만 씁니다.</p>
+    </div>
+    <p class="err" id="sendErr" hidden></p>
+    <button class="cta" id="sendBtn" disabled>보내기</button>
+  </section>
+
+  <!-- 완료 -->
+  <section class="screen" id="s-done">
+    <svg class="cover-onion" id="doneOnion" viewBox="0 0 64 68" aria-hidden="true"></svg>
+    <h1 class="done-title">고맙습니다.</h1>
+    <div class="cover-body">
+      <p>남겨준 의견은 양파잼을 개발하고 알리는 데 쓰겠습니다.</p>
+      <p>온라인 판매는 12월 중에 시작합니다.</p>
+    </div>
+    <p class="foot">함양 양파잼</p>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(
+  'https://hncuvjrghniwihhfpata.supabase.co',
+  'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB'
+);
+const TABLE  = 'hamyang_jam_review';
+const BUCKET = 'hamyang-jam-review';
+
+/* ─────────── 함양이 ─────────── */
+function onionSVG(mood){
+  const face = {
+    hi:`<circle cx="26" cy="38" r="2.6" fill="#211F1C"/><circle cx="38" cy="38" r="2.6" fill="#211F1C"/>
+        <circle cx="26.8" cy="37.2" r=".8" fill="#fff"/><circle cx="38.8" cy="37.2" r=".8" fill="#fff"/>
+        <path d="M27.5 45 Q32 50 36.5 45" fill="none" stroke="#211F1C" stroke-width="2.2" stroke-linecap="round"/>`,
+    bye:`<path d="M22.5 39 Q26 35 29.5 39" fill="none" stroke="#211F1C" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M34.5 39 Q38 35 41.5 39" fill="none" stroke="#211F1C" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M27 45 Q32 51 37 45" fill="none" stroke="#211F1C" stroke-width="2.2" stroke-linecap="round"/>`
+  }[mood];
+  return `
+  <path d="M32 16 C32 11 33 7 36 5" fill="none" stroke="#7FA36A" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M32 14 C30 9 26 7 21 8 C23 13 28 15 31 13 Z" fill="#8FA97E" stroke="#211F1C" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M33 13 C36 8 41 7 46 9 C43 14 38 15 34 12 Z" fill="#7FA36A" stroke="#211F1C" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M32 17 C17 17 13 32 15 44 C17 56 25 60 32 60 C39 60 47 56 49 44 C51 32 47 17 32 17 Z" fill="#EBCF8A" stroke="#211F1C" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M22 25 C19 34 19 47 24 57" fill="none" stroke="#C99E4E" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M42 25 C45 34 45 47 40 57" fill="none" stroke="#C99E4E" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="22.5" cy="43.5" rx="3.4" ry="2.3" fill="#E88B7A" opacity=".5"/>
+  <ellipse cx="41.5" cy="43.5" rx="3.4" ry="2.3" fill="#E88B7A" opacity=".5"/>
+  ${face}
+  <path d="M29 60 L28 64 M32 60 L32 65 M35 60 L36 64" stroke="#211F1C" stroke-width="2" stroke-linecap="round"/>`;
+}
+const $ = id => document.getElementById(id);
+$('coverOnion').innerHTML = onionSVG('hi');
+$('doneOnion').innerHTML  = onionSVG('bye');
+
+/* ─────────── 상태 · 저장 ─────────── */
+const qs   = new URLSearchParams(location.search);
+const DEMO = qs.has('demo');            // ?demo=1 — 저장하지 않고 화면만 확인
+const uuid = () => (crypto.randomUUID
+  ? crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    }));
+const S = { sid: uuid(), src: (qs.get('src') || '').toLowerCase() || null, steps:{} };
+const stamp = k => { if(!S.steps[k]) S.steps[k] = new Date().toISOString(); };
+if(DEMO){
+  const d = document.createElement('div');
+  d.className = 'demo'; d.textContent = '미리보기 — 저장되지 않습니다';
+  document.body.appendChild(d);
+}
+
+/* 저장은 "처음 한 번 insert → 이후 sid로 update".
+   익명 권한이 좁아서 insert().select() 와 upsert 는 401로 막힌다
+   (supabase/hamyang_jam_review.sql 참고). 성공 여부를 돌려준다. */
+let inserted = false, queue = Promise.resolve(true);
+function save(patch = {}){
+  Object.assign(S, patch);
+  if(DEMO) return Promise.resolve(true);
+  queue = queue.then(async () => {
+    try{
+      const body = {...S};
+      if(!inserted){
+        const { error } = await sb.from(TABLE).insert(body);
+        if(error) return false;
+        inserted = true;
+        return true;
+      }
+      const { error } = await sb.from(TABLE).update(body).eq('sid', S.sid);
+      return !error;
+    }catch(e){ return false; }
+  });
+  return queue;
+}
+
+/* ─────────── 화면 전환 ─────────── */
+const WEIGHT = { 's-cover':0, 's-eaten':1, 's-unopened':2, 's-gift':2, 's-uses':2, 's-combo':3,
+                 's-photo':4, 's-taste':5, 's-oneline':6, 's-rebuy':7, 's-improve':8, 's-last':9, 's-done':10 };
+const trail = [];
+function go(id, isBack){
+  const cur = document.querySelector('.screen.on');
+  if(!isBack && cur && cur.id !== id) trail.push(cur.id);
+  if(id === 's-done') trail.length = 0;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+  window.scrollTo(0, 0);
+  $('prog').style.width = (WEIGHT[id] / 10 * 100) + '%';
+  $('backBtn').hidden = trail.length === 0;
+  stamp(id.replace('s-', ''));
+}
+$('backBtn').onclick = () => { const p = trail.pop(); if(p) go(p, true); };
+
+/* ─────────── 선택지 공통 ─────────── */
+const onPick = {};   // key → 선택 직후 실행할 함수
+document.querySelectorAll('[data-key]').forEach(box => {
+  const key = box.dataset.key;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if(!b) return;
+    box.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === b));
+    let v = b.dataset.v;
+    if(box.hasAttribute('data-int'))  v = parseInt(v, 10);
+    if(box.hasAttribute('data-bool')) v = (v === 'true');
+    S[key] = v;
+    if(onPick[key]) onPick[key](v);
+  });
+});
+document.querySelectorAll('[data-multi]').forEach(box => {
+  const key = box.dataset.multi, solo = box.dataset.solo;
+  S[key] = [];
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if(!b) return;
+    const v = b.dataset.v;
+    b.classList.toggle('sel');
+    if(solo && b.classList.contains('sel')){
+      // '없어요'는 다른 선택과 함께 고를 수 없다
+      box.querySelectorAll('.chip').forEach(c => {
+        if((v === solo) !== (c.dataset.v === solo)) c.classList.remove('sel');
+      });
+    }
+    S[key] = [...box.querySelectorAll('.chip.sel')].map(c => c.dataset.v);
+    if(onPick[key]) onPick[key](S[key]);
+  });
+});
+const val = id => $(id).value.trim();
+
+/* ─────────── 표지 ─────────── */
+$('startBtn').onclick = () => { go('s-eaten'); save(); };
+
+/* ─────────── 1. 얼마나 먹었나 ─────────── */
+onPick.eaten = v => {
+  save();
+  setTimeout(() => go(v === 'unopened' ? 's-unopened' : v === 'gift' ? 's-gift' : 's-uses'), 220);
+};
+onPick.unopened_reason = () => { save(); setTimeout(() => go('s-rebuy'), 220); };
+$('giftNext').onclick = () => { save({ gift_reaction: val('giftText') || null }); go('s-rebuy'); };
+
+/* ─────────── 2. 무엇과 함께 ─────────── */
+function checkUses(){
+  const other = S.uses.includes('other');
+  $('usesOther').hidden = !other;
+  $('usesNext').disabled = S.uses.length === 0 || (other && !val('usesOther'));
+}
+onPick.uses = checkUses;
+$('usesOther').oninput = checkUses;
+$('usesNext').onclick = () => {
+  save({ uses_other: S.uses.includes('other') ? val('usesOther') : null });
+  go('s-combo');
+};
+
+/* ─────────── 3. 가장 맛있었던 조합 ─────────── */
+$('comboText').oninput = () => {
+  const has = !!val('comboText');
+  $('comboNext').disabled = !has;
+  $('comboSkip').hidden = has;
+};
+$('comboNext').onclick = () => { save({ best_combo: val('comboText') }); go('s-photo'); };
+$('comboSkip').onclick = () => { save({ best_combo: null }); go('s-photo'); };
+
+/* ─────────── 4. 사진 ─────────── */
+const MAX_PHOTOS = 3;
+const pics = [];   // { url, path, state: 'busy' | 'ok' }
+const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+
+function drawPhotos(){
+  const box = $('photos');
+  box.innerHTML = '';
+  pics.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'ph' + (p.state === 'busy' ? ' busy' : '');
+    d.innerHTML = `<img src="${p.url}" alt="올린 사진">`
+      + (p.state === 'busy' ? '<span class="st">올리는 중</span>'
+                            : `<button class="rm" aria-label="사진 빼기">${ICON_X}</button>`);
+    const rm = d.querySelector('.rm');
+    if(rm) rm.onclick = () => { pics.splice(pics.indexOf(p), 1); drawPhotos(); syncPhotos(); };
+    box.appendChild(d);
+  });
+  if(pics.length < MAX_PHOTOS){
+    const add = document.createElement('button');
+    add.className = 'ph add';
+    add.innerHTML = `${ICON_PLUS}<span>사진 고르기</span>`;
+    add.onclick = () => $('file').click();
+    box.appendChild(add);
+  }
+  const done = pics.filter(p => p.state === 'ok').length;
+  const busy = pics.some(p => p.state === 'busy');
+  $('photoNext').disabled = busy || done === 0;
+  $('photoSkip').hidden = pics.length > 0;
+}
+function syncPhotos(){
+  save({ photos: pics.filter(p => p.state === 'ok').map(p => p.path) });
+}
+/* 휴대폰 사진은 수 MB라 긴 변 1600px JPEG로 줄여서 올린다 */
+async function shrink(file){
+  try{
+    const bmp = await createImageBitmap(file, { imageOrientation:'from-image' });
+    const r = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .86));
+    if(blob) return blob;
+  }catch(e){}
+  return file;
+}
+$('file').onchange = async e => {
+  const files = [...e.target.files].slice(0, MAX_PHOTOS - pics.length);
+  e.target.value = '';
+  $('photoErr').hidden = true;
+  for(const f of files){
+    const p = { url: URL.createObjectURL(f), path: null, state: 'busy' };
+    pics.push(p); drawPhotos();
+    const blob = await shrink(f);
+    const ext  = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp'
+               : /hei[cf]/.test(blob.type) ? 'heic' : 'jpg';
+    const path = `${S.sid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    let failed = false;
+    if(!DEMO){
+      try{
+        const { error } = await sb.storage.from(BUCKET)
+          .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+        failed = !!error;
+      }catch(err){ failed = true; }
+    }
+    if(failed){
+      pics.splice(pics.indexOf(p), 1);
+      $('photoErr').textContent = '사진을 올리지 못했습니다. 다시 골라주세요.';
+      $('photoErr').hidden = false;
+    }else{
+      p.path = path; p.state = 'ok';
+    }
+    drawPhotos();
+  }
+  syncPhotos();
+};
+drawPhotos();
+$('photoNext').onclick = () => go('s-taste');
+$('photoSkip').onclick = () => go('s-taste');
+
+/* ─────────── 5. 맛 ─────────── */
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+for(let i = 1; i <= 5; i++){
+  const b = document.createElement('button');
+  b.className = 'star'; b.innerHTML = STAR;
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `별 ${i}개`);
+  b.onclick = () => {
+    S.score = i;
+    $('stars').querySelectorAll('.star').forEach((s, n) => s.classList.toggle('lit', n < i));
+    checkTaste();
+  };
+  $('stars').appendChild(b);
+}
+function checkTaste(){
+  $('tasteNext').disabled = !(S.score && S.sweet && S.amount && S.price);
+}
+onPick.sweet = onPick.amount = onPick.price = checkTaste;
+$('tasteNext').onclick = () => { save(); go('s-oneline'); };
+
+/* ─────────── 6. 한마디 소개 ─────────── */
+$('oneText').oninput = () => {
+  const has = !!val('oneText');
+  $('oneNext').disabled = !has;
+  $('oneSkip').hidden = has;
+};
+$('oneNext').onclick = () => { save({ one_line: val('oneText') }); go('s-rebuy'); };
+$('oneSkip').onclick = () => { save({ one_line: null }); go('s-rebuy'); };
+
+/* ─────────── 7. 다시 살 생각 ─────────── */
+function checkRebuy(){
+  const want = S.rebuy === 'sure' || S.rebuy === 'maybe';
+  $('rebuyYes').hidden = !want;
+  $('rebuyNo').hidden  = S.rebuy !== 'no';
+  $('rebuyNext').disabled = !S.rebuy || (want && !(S.rebuy_qty && S.rebuy_for && S.wtp));
+}
+onPick.rebuy = onPick.rebuy_qty = onPick.rebuy_for = onPick.wtp = checkRebuy;
+$('rebuyNext').onclick = () => {
+  const want = S.rebuy === 'sure' || S.rebuy === 'maybe';
+  // 답을 바꿔 보이지 않게 된 하위 문항 값은 비운다
+  save(want ? { no_reason: null }
+            : { rebuy_qty: null, rebuy_for: null, wtp: null,
+                no_reason: S.rebuy === 'no' ? (val('noText') || null) : null });
+  go('s-improve');
+};
+
+/* ─────────── 8. 바뀌면 좋을 점 ─────────── */
+onPick.improve = v => { $('improveNext').disabled = v.length === 0; };
+$('improveNext').onclick = () => { save({ improve_free: val('improveText') || null }); go('s-last'); };
+
+/* ─────────── 9. 소개 동의 · 알림 ─────────── */
+const digits = () => $('phoneInput').value.replace(/\D/g, '');
+const phoneOk = () => /^01[016789]\d{7,8}$/.test(digits());
+function checkLast(){
+  $('nameBox').hidden  = S.consent !== true;
+  $('phoneBox').hidden = S.notify !== true;
+  $('sendBtn').disabled = typeof S.consent !== 'boolean' || typeof S.notify !== 'boolean'
+                          || (S.notify && !phoneOk());
+}
+onPick.consent = onPick.notify = checkLast;
+$('phoneInput').oninput = e => {
+  const d = digits().slice(0, 11);
+  e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`
+                 : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+  checkLast();
+};
+$('sendBtn').onclick = async () => {
+  const btn = $('sendBtn');
+  btn.disabled = true; btn.textContent = '보내는 중';
+  $('sendErr').hidden = true;
+  const ok = await save({
+    display_name: S.consent ? (val('nameInput') || null) : null,
+    phone: S.notify ? digits() : null,
+    finished: true
+  });
+  btn.textContent = '보내기';
+  if(!ok){
+    S.finished = false;
+    $('sendErr').textContent = '저장하지 못했습니다. 잠시 뒤에 다시 눌러주세요.';
+    $('sendErr').hidden = false;
+    btn.disabled = false;
+    return;
+  }
+  go('s-done');
+};
+
+/* 미리보기에서만: ?demo=1&go=s-last 로 원하는 화면을 바로 연다 */
+if(DEMO && qs.get('go') && $(qs.get('go'))) go(qs.get('go'));
+</script>
+</body>
+</html>
