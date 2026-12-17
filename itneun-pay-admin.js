@@ -252,7 +252,7 @@ function slip(id) {
   const w = S.data.workers.find(x => x.id === id);
   const r = calcAll().find(x => x.w.id === id).r;
   const T = r.totals, [y, mo] = S.month.split('-');
-  const payDay = C.shiftMonth(S.month, 1) + '-10';
+  const payDay = C.shiftMonth(S.month, 1) + '-' + String(S.employer?.pay_day || 5).padStart(2, '0');
   const lines = C.methodLines(r);
   const bg = modal(`<div class="slip">
     <h1>임금명세서</h1>
