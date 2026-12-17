@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5efe4">
+<title>잇는식당 근무기록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5efe4;--card:#fffdf8;--ink:#2a2823;--sub:#6f6a5f;--line:#e4dccb;--green:#2f5b3c;--green2:#e4ede3;--amber:#c9822b;--red:#b5452f;--red2:#f7e3dd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:20px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--sub);letter-spacing:0}
+.who{font-size:13px;color:var(--sub);text-align:right}
+.who button{text-decoration:underline;color:var(--sub);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+h2{font-size:15px;font-weight:700;margin-bottom:10px}
+.muted{color:var(--sub);font-size:13px}
+.hide{display:none!important}
+
+/* 로그인 */
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.names button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 10px;font-size:17px;font-weight:600}
+.names button:active{background:var(--green2)}
+.pinbox{display:flex;gap:12px;justify-content:center;margin:22px 0 18px}
+.pinbox span{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.pinbox span.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pad button{background:var(--card);border:1px solid var(--line);border-radius:14px;height:60px;font-size:22px;font-weight:600}
+.pad button:active{background:var(--green2)}
+.err{color:var(--red);font-size:14px;text-align:center;min-height:21px;margin-top:10px}
+
+/* 오늘 */
+.today-date{font-size:14px;color:var(--sub)}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+.btn{display:block;width:100%;border-radius:14px;padding:16px;font-size:18px;font-weight:700;text-align:center}
+.btn-in{background:var(--green);color:#fff}
+.btn-out{background:var(--amber);color:#fff}
+.btn-line{border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;padding:12px}
+.btn:disabled{opacity:.5}
+.link{color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;margin-top:12px;display:inline-block}
+.state{display:flex;gap:16px;margin-bottom:14px}
+.state div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
+.state b{display:block;font-size:19px;white-space:nowrap}
+.state span{font-size:12px;color:var(--sub)}
+
+/* 월 */
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mnav b{font-size:17px}
+.mnav button{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px}
+.pay-big{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.pay-sub{font-size:13px;color:var(--sub);margin-bottom:14px}
+.rows{border-top:1px solid var(--line);margin-top:6px}
+.rows div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows div span:first-child{color:var(--sub)}
+.rows .tot{font-weight:700;font-size:15px}
+.rows .tot span:first-child{color:var(--ink)}
+details{margin-top:10px}
+summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
+.weeks{font-size:13px;margin-top:8px}
+.weeks div{display:flex;justify-content:space-between;padding:5px 0;color:var(--sub)}
+.note{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+.banner{background:var(--green2);color:var(--green);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.warn{background:var(--red2);color:var(--red);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+
+/* 기록 목록 */
+.log{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.log:last-child{border-bottom:0}
+.log .d{width:46px;text-align:center;flex:none}
+.log .d b{display:block;font-size:19px;line-height:1.1}
+.log .d span{font-size:12px;color:var(--sub)}
+.log .d.sun span{color:var(--red)}
+.log .t{flex:1;min-width:0}
+.log .t b{font-size:15px}
+.log .t span{display:block;font-size:12px;color:var(--sub)}
+.log .p{font-size:14px;font-weight:600;text-align:right}
+.log .p span{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tag.open{background:#fbeed9;color:var(--amber)}
+.tag.hol{background:var(--red2);color:var(--red)}
+.tag.leave{background:var(--green2);color:var(--green)}
+.empty{text-align:center;color:var(--sub);font-size:14px;padding:24px 0}
+
+/* 입력창 */
+.sheet-bg{position:fixed;inset:0;background:rgba(30,28,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{font-size:18px;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:600}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.calc b{font-size:16px}
+.btns{display:flex;gap:10px}
+.btns .btn{font-size:16px;padding:14px}
+.btn-del{color:var(--red);border:1px solid var(--red2);background:#fff;flex:0 0 90px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.loading{text-align:center;color:var(--sub);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">잇는식당<small>근무기록</small></div>
+    <div class="who hide" id="who"><span id="whoName"></span><br><button id="logout">다른 사람으로 바꾸기</button></div>
+  </header>
+
+  <!-- 1. 이름 고르기 -->
+  <section id="sNames" class="hide">
+    <div class="card">
+      <h2>내 이름을 고르세요</h2>
+      <p class="muted">이름이 없으면 사장님께 등록을 부탁하세요.</p>
+      <div class="names" id="names"></div>
+    </div>
+  </section>
+
+  <!-- 2. PIN -->
+  <section id="sPin" class="hide">
+    <div class="card" style="text-align:center">
+      <h2 id="pinTitle"></h2>
+      <p class="muted">비밀번호 숫자 4자리</p>
+      <div class="pinbox" id="pinbox"><span></span><span></span><span></span><span></span></div>
+      <div class="pad" id="pad"></div>
+      <div class="err" id="pinErr"></div>
+      <button class="link" id="pinBack">이름 다시 고르기</button>
+    </div>
+  </section>
+
+  <!-- 3. 기록 -->
+  <section id="sMain" class="hide">
+    <div class="card" id="todayCard"></div>
+    <div class="card">
+      <div class="mnav"><button id="prevM" aria-label="이전 달">‹</button><b id="mTitle"></b><button id="nextM" aria-label="다음 달">›</button></div>
+      <div id="mBody"><div class="loading">불러오는 중…</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <h2 style="margin:0">날짜별 기록</h2>
+        <button class="link" id="addLog" style="margin:0">+ 기록 추가</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+  <div class="loading" id="boot">불러오는 중…</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import * as C from './itneun-pay-calc.js';
+
+const sb = createClient('https://hncuvjrghniwihhfpata.supabase.co', 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB');
+const $ = id => document.getElementById(id);
+const show = (...ids) => ['sNames', 'sPin', 'sMain', 'boot'].forEach(x => $(x).classList.toggle('hide', !ids.includes(x)));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); };
+const REASON = {
+  pin: '비밀번호가 맞지 않아요.', locked: '여러 번 틀려서 10분 동안 잠겼어요.',
+  closed: '마감된 달이라 고칠 수 없어요. 고칠 게 있으면 사장님께 말하세요.',
+  exists: '오늘 출근 기록이 이미 있어요.', no_open: '퇴근할 출근 기록이 없어요.',
+  future: '오늘 이후 날짜는 적을 수 없어요.', input: '시간을 다시 확인하세요.'
+};
+async function rpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) throw new Error('연결이 잠시 끊겼어요. 다시 시도하세요.');
+  return data;
+}
+
+const KEY = 'itneunPay.me';
+let me = JSON.parse(localStorage.getItem(KEY) || 'null'); // {id,name,pin}
+let S = { month: null, data: null, today: null, tick: null };
+
+/* ── 로그인 ── */
+async function boot() {
+  if (me) { show('boot'); const ok = await loadMonth(); if (ok) return; }
+  const list = await rpc('ip_roster', {}).catch(e => { $('boot').textContent = e.message; return null; });
+  if (!list) return;
+  $('names').innerHTML = list.length ? list.map(w => `<button data-id="${w.id}">${esc(w.name)}</button>`).join('')
+    : '<p class="muted" style="grid-column:1/-1">아직 등록된 사람이 없어요.</p>';
+  show('sNames');
+}
+$('names').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  me = { id: b.dataset.id, name: b.textContent, pin: '' };
+  $('pinTitle').textContent = me.name; pin = ''; drawPin(); $('pinErr').textContent = '';
+  show('sPin');
+};
+let pin = '';
+$('pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('');
+const drawPin = () => [...$('pinbox').children].forEach((s, i) => s.classList.toggle('on', i < pin.length));
+$('pad').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k;
+  if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+  drawPin(); $('pinErr').textContent = '';
+  if (pin.length === 4) {
+    me.pin = pin;
+    const ok = await loadMonth(true);
+    if (!ok) { pin = ''; drawPin(); }
+  }
+};
+$('pinBack').onclick = () => { me = null; boot(); };
+$('logout').onclick = () => { localStorage.removeItem(KEY); me = null; S = { month: null }; $('who').classList.add('hide'); boot(); };
+
+/* ── 한 달 불러오기 ── */
+async function loadMonth(fromPin) {
+  const m = S.month || null;
+  const month = m || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+  const { from, last } = C.monthRange(month);
+  let res;
+  try { res = await rpc('ip_me', { p_id: me.id, p_pin: me.pin, p_from: from, p_to: last }); }
+  catch (e) { if (fromPin) $('pinErr').textContent = e.message; else { $('boot').textContent = e.message; } return false; }
+  if (!res.ok) {
+    if (fromPin) { $('pinErr').textContent = REASON[res.reason] || '다시 시도하세요.'; return false; }
+    localStorage.removeItem(KEY); me = null; return false;
+  }
+  me.name = res.worker.name;
+  localStorage.setItem(KEY, JSON.stringify(me));
+  S.month = month; S.data = res; S.today = res.config.today;
+  $('whoName').textContent = me.name; $('who').classList.remove('hide');
+  render(); show('sMain');
+  return true;
+}
+async function refresh() { await loadMonth(); }
+
+/* ── 그리기 ── */
+function render() {
+  const { worker, config, logs, skips } = S.data;
+  const r = C.monthCalc({ worker, logs, skips, config, month: S.month, today: S.today });
+  S.calc = r;
+  renderToday();
+  const closed = (config.closed_months || []).includes(S.month);
+  const [y, mo] = S.month.split('-');
+  $('mTitle').textContent = `${y}년 ${+mo}월`;
+  $('nextM').disabled = S.month >= S.today.slice(0, 7);
+  $('nextM').style.opacity = $('nextM').disabled ? .3 : 1;
+  const T = r.totals;
+  const extra = T.ot + T.night + T.hol;
+  const pendingWeeks = r.weeks.filter(w => w.inThis && w.pending);
+  const warns = r.warn.filter(w => w.type !== 'wage');
+  $('mBody').innerHTML = `
+    ${closed ? '<div class="banner">사장님이 이 달 월급을 마감했어요. 아래 금액이 확정 금액이에요.</div>' : ''}
+    ${warns.length ? `<div class="warn">${warns.map(w => `${+w.date.slice(8)}일: ${esc(w.text)}`).join('<br>')}</div>` : ''}
+    <div class="muted">${closed ? '이번 달 받을 돈' : '지금까지 기록으로 계산한 월급'}</div>
+    <div class="pay-big">${C.won(r.net)}</div>
+    <div class="pay-sub">${T.days}일 · ${C.fmtHM(T.workMin)} 일함 · 시급 ${C.won(r.wage)}</div>
+    <div class="rows">
+      <div><span>기본급</span><span>${C.won(T.base)}</span></div>
+      <div><span>주휴수당</span><span>${C.won(T.juhyu)}</span></div>
+      ${r.five || extra ? `<div><span>연장·야간·휴일 수당</span><span>${C.won(extra)}</span></div>` : ''}
+      ${T.leave ? `<div><span>유급휴가·휴일</span><span>${C.won(T.leave)}</span></div>` : ''}
+      <div class="tot"><span>세전 합계</span><span>${C.won(r.gross)}</span></div>
+      ${r.deductions.map(d => `<div><span>${esc(d.name)}</span><span>−${C.won(d.amount)}</span></div>`).join('')}
+      ${r.deductions.length ? `<div class="tot"><span>받을 돈</span><span>${C.won(r.net)}</span></div>` : ''}
+    </div>
+    <details>
+      <summary>주휴수당 계산 보기</summary>
+      <div class="weeks">
+        ${r.weeks.map(w => `<div><span>${md(w.start)}~${md(w.end)} · ${C.fmtHM(w.total)}</span><span>${
+          !w.inThis ? '다음 달 월급에 들어가요' : w.skipped ? '결근으로 빠짐' : !w.eligible ? '15시간 미만' :
+          C.won(w.pay) + (w.pending ? ' (예정)' : '')}</span></div>`).join('')}
+      </div>
+      <p class="note">한 주(월~일)에 15시간 이상 일하면 주휴수당이 붙어요. 일한 시간 ÷ 40 × 8시간만큼, 많아도 8시간분까지예요. 그 주 일요일이 있는 달 월급에 넣어요.${pendingWeeks.length ? ' (예정)이라고 적힌 주는 아직 안 끝난 주예요.' : ''}</p>
+      ${r.five ? '<p class="note">연장(하루 8시간·한 주 40시간 넘게), 야간(밤 10시~아침 6시), 휴일에 일하면 시급의 50%를 더 받아요.</p>' : ''}
+    </details>
+    <p class="note">${closed ? '' : '사장님이 기록을 확인하고 마감하면 금액이 확정돼요. '}최저임금 ${y}년 시급 ${C.won(C.legalMin(S.month + '-01'))}.</p>`;
+
+  const rows = r.days.filter(d => d.log || d.leave).reverse();
+  $('logList').innerHTML = rows.length ? rows.map(d => {
+    const w = C.dow(d.date), sh = d.sh;
+    let t, sub;
+    if (d.log && sh?.open) { t = `${d.log.start} ~ 일하는 중`; sub = '퇴근을 아직 안 찍었어요'; }
+    else if (d.log) { t = `${d.log.start} ~ ${d.log.end}`; sub = `휴게 ${d.log.break}분 · ${C.fmtHM(sh.work)}`; }
+    else { t = '유급휴가·휴일'; sub = C.fmtHM(d.leave.leave); }
+    const tags = (sh?.open ? '<span class="tag open">일하는 중</span>' : '') + (d.holiday && r.five ? `<span class="tag hol">${esc(d.holiday)}</span>` : '') + (d.leave && d.log ? '<span class="tag leave">유급휴가</span>' : '');
+    return `<button class="log" data-date="${d.date}" ${d.log ? '' : 'disabled'}>
+      <div class="d ${w === 0 ? 'sun' : ''}"><b>${+d.date.slice(8)}</b><span>${C.WD[w]}</span></div>
+      <div class="t"><b>${t}</b>${tags}<span>${sub}${d.log?.memo ? ' · ' + esc(d.log.memo) : ''}</span></div>
+      <div class="p">${sh?.open ? '' : C.won(d.pay)}</div></button>`;
+  }).join('') : '<div class="empty">이 달에는 기록이 없어요.</div>';
+  $('addLog').classList.toggle('hide', closed);
+}
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+
+function renderToday() {
+  clearInterval(S.tick);
+  const t = S.today, w = C.dow(t);
+  const logs = S.data.logs;
+  const yest = C.addDays(t, -1);
+  const open = logs.find(l => l.kind === 'work' && !l.end && (l.date === t || l.date === yest));
+  const done = logs.find(l => l.kind === 'work' && l.date === t && l.end);
+  const head = `<div class="today-date">오늘 · ${+t.slice(5, 7)}월 ${+t.slice(8)}일 ${C.WD[w]}요일</div>`;
+  let html;
+  if (open) {
+    html = `${head}<div class="big">일하는 중</div>
+      <div class="state"><div><span>출근</span><b>${open.date === t ? '' : '어제 '}${open.start}</b></div><div><span>지금까지</span><b id="elapsed"></b></div></div>
+      <button class="btn btn-out" id="clockOut">퇴근하기</button>
+      <button class="link" data-edit="${open.date}">출근 시간 고치기</button>`;
+  } else if (done) {
+    const sh = C.shift(done);
+    html = `${head}<div class="big">오늘 수고했어요</div>
+      <div class="state"><div><span>출근 ~ 퇴근</span><b>${done.start} ~ ${done.end}</b></div><div><span>일한 시간</span><b>${C.fmtHM(sh.work)}</b></div></div>
+      <button class="btn btn-line" data-edit="${t}">휴게시간·시간 고치기</button>`;
+  } else {
+    html = `${head}<div class="big">출근 전</div>
+      <button class="btn btn-in" id="clockIn">출근하기</button>
+      <button class="link" id="manual">시간을 직접 적기</button>`;
+  }
+  $('todayCard').innerHTML = html;
+  if (open) {
+    const tick = () => {
+      const now = new Date(Date.now() + 9 * 3600e3); // 서울 시각
+      let mins = now.getUTCHours() * 60 + now.getUTCMinutes() - C.toMin(open.start);
+      if (open.date !== t) mins += 1440;
+      const el = $('elapsed'); if (el) el.textContent = C.fmtHM(Math.max(0, mins));
+    };
+    tick(); S.tick = setInterval(tick, 30000);
+  }
+}
+
+$('todayCard').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'clockIn' || b.id === 'clockOut') {
+    b.disabled = true;
+    try {
+      const res = await rpc('ip_clock', { p_id: me.id, p_pin: me.pin, p_action: b.id === 'clockIn' ? 'in' : 'out' });
+      if (!res.ok) { toast(REASON[res.reason] || '다시 시도하세요.'); b.disabled = false; return; }
+      S.month = null; await refresh();
+      if (b.id === 'clockIn') toast(`${res.log.start} 출근을 기록했어요.`);
+      else { toast(`${res.log.end} 퇴근을 기록했어요.`); openSheet(res.log.date, true); }
+    } catch (err) { toast(err.message); b.disabled = false; }
+  } else if (b.id === 'manual') openSheet(S.today);
+  else if (b.dataset.edit) openSheet(b.dataset.edit);
+};
+$('logList').onclick = e => { const b = e.target.closest('.log'); if (b && !b.disabled) openSheet(b.dataset.date); };
+$('addLog').onclick = () => openSheet(null);
+$('prevM').onclick = () => { S.month = C.shiftMonth(S.month, -1); $('mBody').innerHTML = '<div class="loading">불러오는 중…</div>'; refresh(); };
+$('nextM').onclick = () => { S.month = C.shiftMonth(S.month, 1); $('mBody').innerHTML = '<div class="loading">불러오는 중…</div>'; refresh(); };
+
+/* ── 기록 입력창 ── */
+function openSheet(date, afterOut) {
+  const log = date ? S.data.logs.find(l => l.kind === 'work' && l.date === date) : null;
+  const d = date || S.today;
+  const closed = (S.data.config.closed_months || []).includes(d.slice(0, 7));
+  const brkOpts = [0, 10, 15, 20, 30, 40, 45, 60, 90, 120];
+  const curBrk = log ? +log.break : 30;
+  if (!brkOpts.includes(curBrk)) brkOpts.push(curBrk);
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet">
+    <h3>${afterOut ? '쉰 시간을 확인하세요' : log ? '기록 고치기' : '기록 추가'}</h3>
+    ${closed ? '<div class="banner">마감된 달이라 고칠 수 없어요. 고칠 게 있으면 사장님께 말하세요.</div>' : ''}
+    <div class="field"><label>날짜</label><input type="date" id="fDate" value="${d}" max="${S.today}" ${log ? 'disabled' : ''}></div>
+    <div class="two">
+      <div class="field"><label>출근</label><input type="time" id="fStart" value="${log?.start || ''}"></div>
+      <div class="field"><label>퇴근</label><input type="time" id="fEnd" value="${log?.end || ''}"></div>
+    </div>
+    <div class="field"><label>쉰 시간 (휴게)</label><select id="fBreak">${brkOpts.sort((a, b) => a - b).map(m => `<option value="${m}" ${m === curBrk ? 'selected' : ''}>${m ? C.fmtHM(m) : '안 쉼'}</option>`).join('')}</select></div>
+    <div class="field"><label>메모 (선택)</label><input type="text" id="fMemo" maxlength="60" value="${esc(log?.memo || '')}" placeholder="예: 행사 준비로 1시간 더 일함"></div>
+    <div class="calc" id="fCalc"></div>
+    <div class="btns">
+      ${log ? '<button class="btn btn-del" id="fDel">지우기</button>' : ''}
+      <button class="btn btn-line" id="fCancel">닫기</button>
+      <button class="btn btn-in" id="fSave" ${closed ? 'disabled' : ''}>저장</button>
+    </div></div>`;
+  document.body.appendChild(bg);
+  const v = id => bg.querySelector('#' + id);
+  const upd = () => {
+    const s = v('fStart').value, e = v('fEnd').value;
+    if (!s) { v('fCalc').innerHTML = '출근 시간을 적으세요.'; return; }
+    if (!e) { v('fCalc').innerHTML = '퇴근 시간이 비어 있으면 일하는 중으로 저장돼요.'; return; }
+    const sh = C.shift({ start: s, end: e, break: +v('fBreak').value });
+    const w = C.effWage(S.data.worker.wage, v('fDate').value);
+    v('fCalc').innerHTML = `일한 시간 <b>${C.fmtHM(sh.work)}</b> · 기본급 ${C.won(sh.work * w / 60)}${sh.e > 1440 ? '<br>자정을 넘긴 근무로 계산해요.' : ''}
+      ${sh.shortBreak ? `<br><span style="color:var(--red)">${C.fmtHM(sh.work)} 일하면 ${sh.needBreak}분 이상 쉬어야 해요. 실제로 쉰 시간을 적으세요.</span>` : ''}`;
+  };
+  ['fStart', 'fEnd', 'fBreak', 'fDate'].forEach(id => v(id).addEventListener('input', upd)); upd();
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  v('fCancel').onclick = close;
+  v('fSave').onclick = async () => {
+    const s = v('fStart').value, e = v('fEnd').value, dd = v('fDate').value;
+    if (!dd || !s) { toast('날짜와 출근 시간을 적으세요.'); return; }
+    if (!log && S.data.logs.some(l => l.kind === 'work' && l.date === dd) && !confirm('그날 기록이 이미 있어요. 새로 적은 시간으로 바꿀까요?')) return;
+    v('fSave').disabled = true;
+    try {
+      const res = await rpc('ip_log_save', { p_id: me.id, p_pin: me.pin, p_date: dd, p_start: s, p_end: e || null, p_break: +v('fBreak').value, p_memo: v('fMemo').value.trim() });
+      if (!res.ok) { toast(REASON[res.reason] || '다시 시도하세요.'); v('fSave').disabled = false; return; }
+      close(); S.month = dd.slice(0, 7); await refresh(); toast('저장했어요.');
+    } catch (err) { toast(err.message); v('fSave').disabled = false; }
+  };
+  if (log) v('fDel').onclick = async () => {
+    if (!confirm(`${md(log.date)} 기록을 지울까요?`)) return;
+    try {
+      const res = await rpc('ip_log_delete', { p_id: me.id, p_pin: me.pin, p_date: log.date });
+      if (!res.ok) { toast(REASON[res.reason] || '다시 시도하세요.'); return; }
+      close(); await refresh(); toast('지웠어요.');
+    } catch (err) { toast(err.message); }
+  };
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me?.pin && S.data) refresh(); });
+boot();
+</script>
+</body>
+</html>

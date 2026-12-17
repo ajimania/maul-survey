@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>잇는식당 근무기록 · 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5efe4;--card:#fffdf8;--ink:#2a2823;--sub:#6f6a5f;--line:#e4dccb;--green:#2f5b3c;--green2:#e4ede3;--amber:#c9822b;--red:#b5452f;--red2:#f7e3dd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 20px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand small{font-weight:500;font-size:13px;color:var(--sub);margin-left:6px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{padding:8px 16px;border-radius:9px;font-weight:600;color:var(--sub)}
+.tabs button.on{background:var(--green);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+h2{font-size:16px;margin-bottom:12px}
+h3{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--sub);font-size:13px}
+.hide{display:none!important}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.warn{color:var(--red);border-color:var(--red2)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar .grow{flex:1}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav b{font-size:18px;min-width:120px;text-align:center}
+.mnav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:17px}
+.pill{display:inline-block;font-size:12px;border-radius:20px;padding:2px 10px;font-weight:600}
+.pill.closed{background:var(--green2);color:var(--green)}
+.pill.open{background:#fbeed9;color:var(--amber)}
+.pill.red{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--sub);font-weight:600;background:#faf6ee}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#faf6ee}
+tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+tr.out td{color:#aaa}
+.scroll{overflow-x:auto}
+.warnbox{background:var(--red2);color:var(--red);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.okbox{background:var(--green2);color:var(--green);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.field label{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;font-size:15px}
+.field textarea{font-size:13px;font-family:ui-monospace,Menlo,monospace;line-height:1.6}
+.hint{font-size:12px;color:var(--sub);margin-top:4px}
+.login{max-width:360px;margin:12vh auto 0;text-align:center}
+.login input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:17px;margin:14px 0 10px;text-align:center}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sumgrid div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.sumgrid span{display:block;font-size:12px;color:var(--sub)}
+.sumgrid b{font-size:19px}
+.toggle{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.toggle input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--green)}
+.modal-bg{position:fixed;inset:0;background:rgba(30,28,24,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:var(--card);border-radius:18px;padding:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.modal.wide{max-width:760px}
+.modal h2{margin-bottom:14px}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:30px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.src{font-size:11px;color:var(--sub)}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wk label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub);cursor:pointer}
+.linkbox{display:flex;gap:8px}
+.linkbox input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;font-size:14px}
+
+/* 임금명세서 */
+.slip{font-size:13px;color:#111;background:#fff;padding:6px}
+.slip h1{font-size:20px;text-align:center;margin-bottom:4px;letter-spacing:.2em}
+.slip .meta{text-align:center;color:#555;margin-bottom:14px}
+.slip table{font-size:13px;margin-bottom:12px}
+.slip th,.slip td{border:1px solid #bbb;padding:6px 8px;white-space:normal;text-align:left}
+.slip th{background:#f2f2f2;color:#111;text-align:left;width:22%}
+.slip td.n{text-align:right;width:18%}
+.slip .total td,.slip .total th{font-weight:700;background:#f7f7f2}
+.slip .foot{font-size:11px;color:#666;line-height:1.6}
+@media print{
+  body{background:#fff}
+  body > *:not(.print-on){display:none!important}
+  .print-on{position:static!important;background:none!important;padding:0!important;display:block!important}
+  .print-on .modal{max-width:none;max-height:none;padding:0;border-radius:0;overflow:visible}
+  .print-on .actions,.print-on .noprint{display:none!important}
+  @page{size:A4;margin:16mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="sLogin" class="login card">
+    <div class="brand">잇는식당 <small>근무기록 관리</small></div>
+    <input type="password" id="pass" placeholder="관리자 비밀번호" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" id="loginBtn" style="width:100%;justify-content:center;padding:12px">들어가기</button>
+  </section>
+
+  <section id="sApp" class="hide">
+    <header>
+      <div class="brand">잇는식당 <small>근무기록 관리</small></div>
+      <div class="tabs" id="tabs">
+        <button data-t="pay" class="on">월급</button><button data-t="people">사람</button><button data-t="settings">설정</button>
+      </div>
+    </header>
+
+    <div id="tPay">
+      <div class="bar">
+        <div class="mnav"><button id="prevM">‹</button><b id="mTitle"></b><button id="nextM">›</button></div>
+        <span id="mState"></span>
+        <span class="grow"></span>
+        <button class="btn" id="csvBtn">엑셀로 내려받기</button>
+        <button class="btn pri" id="closeBtn"></button>
+      </div>
+      <div id="payBody"></div>
+    </div>
+
+    <div id="tPeople" class="hide">
+      <div class="bar"><h2 style="margin:0" class="grow">사람</h2><button class="btn pri" id="addWorker">+ 사람 등록</button></div>
+      <div class="card scroll" id="peopleBody"></div>
+      <div class="card">
+        <h2>알바생에게 보낼 주소</h2>
+        <div class="linkbox"><input id="workerUrl" readonly><button class="btn" id="copyUrl">복사</button></div>
+        <p class="hint">알바생은 이 주소에서 자기 이름을 고르고, 등록할 때 정한 숫자 4자리를 넣어 들어갑니다. 휴대폰 홈 화면에 추가해 두면 매일 쓰기 편합니다.</p>
+      </div>
+    </div>
+
+    <div id="tSettings" class="hide"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="./itneun-pay-admin.js"></script>
+</body>
+</html>

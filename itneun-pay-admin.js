@@ -1,0 +1,381 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import * as C from './itneun-pay-calc.js';
+
+const sb = createClient('https://hncuvjrghniwihhfpata.supabase.co', 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); };
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`;
+const REASON = { pass: '비밀번호가 맞지 않습니다.', locked: '여러 번 틀려서 10분 동안 잠겼습니다.', name: '이름을 적으세요.',
+  wage: '시급이 최저임금보다 낮습니다.', pin: '숫자 4자리 비밀번호를 정하세요.', short: '비밀번호는 6자 이상으로 정하세요.', input: '입력값을 확인하세요.' };
+const DEDUCT = { none: '공제 없음', biz33: '3.3% (사업소득)', custom: '직접 정한 비율' };
+
+let PASS = sessionStorage.getItem('itneunPay.admin') || '';
+const S = { month: null, data: null, today: null, tab: 'pay', detail: null };
+
+async function admin(action, data = {}) {
+  const { data: res, error } = await sb.rpc('ip_admin', { p_pass: PASS, p_action: action, p_data: data });
+  if (error) throw new Error('서버 연결에 실패했습니다. 잠시 뒤 다시 시도하세요.');
+  if (!res.ok) throw Object.assign(new Error(REASON[res.reason] || '처리하지 못했습니다.'), { reason: res.reason });
+  return res;
+}
+
+/* ── 로그인 ── */
+async function login() {
+  PASS = $('pass').value || PASS;
+  $('loginErr').textContent = '';
+  try { await load(); sessionStorage.setItem('itneunPay.admin', PASS); $('sLogin').classList.add('hide'); $('sApp').classList.remove('hide'); }
+  catch (e) { $('loginErr').textContent = e.message; sessionStorage.removeItem('itneunPay.admin'); }
+}
+$('loginBtn').onclick = login;
+$('pass').onkeydown = e => { if (e.key === 'Enter') login(); };
+
+async function load() {
+  const month = S.month || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+  const { from, last } = C.monthRange(month);
+  S.data = await admin('load', { from, to: last });
+  S.month = month; S.today = S.data.config.today;
+  render();
+}
+const reload = () => load().catch(e => toast(e.message));
+
+$('tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tab = b.dataset.t;
+  [...$('tabs').children].forEach(x => x.classList.toggle('on', x === b));
+  $('tPay').classList.toggle('hide', S.tab !== 'pay');
+  $('tPeople').classList.toggle('hide', S.tab !== 'people');
+  $('tSettings').classList.toggle('hide', S.tab !== 'settings');
+  render();
+};
+
+/* ── 계산 ── */
+function calcAll() {
+  const { workers, logs, skips, config } = S.data;
+  return workers.map(w => {
+    const r = C.monthCalc({ worker: w, logs: logs.filter(l => l.worker_id === w.id),
+      skips: skips.filter(s => s.worker_id === w.id).map(s => s.week_start), config, month: S.month, today: S.today });
+    return { w, r };
+  }).filter(x => x.w.active || x.r.totals.days || x.r.totals.leaveMin);
+}
+const isClosed = () => (S.data.config.closed_months || []).includes(S.month);
+
+function render() {
+  if (!S.data) return;
+  if (S.tab === 'pay') renderPay();
+  if (S.tab === 'people') renderPeople();
+  if (S.tab === 'settings') renderSettings();
+}
+
+/* ── 월급 탭 ── */
+function renderPay() {
+  const [y, mo] = S.month.split('-');
+  $('mTitle').textContent = `${y}년 ${+mo}월`;
+  const closed = isClosed();
+  $('mState').innerHTML = closed ? '<span class="pill closed">마감함</span>' : '<span class="pill open">기록 받는 중</span>';
+  $('closeBtn').textContent = closed ? '마감 풀기' : '이 달 마감하기';
+  const rows = calcAll();
+  const five = S.data.config.five_plus;
+  const sum = k => rows.reduce((a, x) => a + (typeof k === 'function' ? k(x) : x.r.totals[k]), 0);
+  const allWarn = rows.flatMap(x => x.r.warn.map(w => ({ ...w, name: x.w.name })));
+  if (!rows.length) { $('payBody').innerHTML = '<div class="card muted">이 달에는 기록이 없습니다. 사람 탭에서 알바생을 먼저 등록하세요.</div>'; return; }
+  $('payBody').innerHTML = `
+    <div class="sumgrid">
+      <div><span>일한 사람</span><b>${rows.filter(x => x.r.totals.days).length}명</b></div>
+      <div><span>총 근로시간</span><b>${C.fmtH(sum('workMin'))}</b></div>
+      <div><span>세전 합계</span><b>${C.won(sum(x => x.r.gross))}</b></div>
+      <div><span>실지급 합계</span><b>${C.won(sum(x => x.r.net))}</b></div>
+    </div>
+    ${allWarn.length ? `<div class="warnbox"><b>확인할 것 ${allWarn.length}건</b><br>${allWarn.map(w => `${esc(w.name)} ${w.date ? md(w.date) + ' ' : ''}— ${esc(w.text)}`).join('<br>')}</div>` : ''}
+    <div class="card scroll" style="padding:8px 12px">
+      <table>
+        <tr><th>이름</th><th>일한 날</th><th>근로시간</th><th>기본급</th><th>주휴수당</th>${five ? '<th>연장·야간·휴일</th>' : ''}<th>유급휴가</th><th>세전</th><th>공제</th><th>실지급</th></tr>
+        ${rows.map(({ w, r }) => `<tr class="click ${w.active ? '' : 'out'}" data-id="${w.id}">
+          <td><b>${esc(w.name)}</b>${r.warn.length ? ' <span class="pill red">' + r.warn.length + '</span>' : ''}</td>
+          <td>${r.totals.days}일</td><td>${C.fmtH(r.totals.workMin)}</td><td>${C.won(r.totals.base)}</td><td>${C.won(r.totals.juhyu)}</td>
+          ${five ? `<td>${C.won(r.totals.ot + r.totals.night + r.totals.hol)}</td>` : ''}
+          <td>${C.won(r.totals.leave)}</td><td>${C.won(r.gross)}</td><td>${C.won(r.deductTotal)}</td><td><b>${C.won(r.net)}</b></td></tr>`).join('')}
+        <tr class="sum"><td>합계</td><td></td><td>${C.fmtH(sum('workMin'))}</td><td>${C.won(sum('base'))}</td><td>${C.won(sum('juhyu'))}</td>
+          ${five ? `<td>${C.won(sum(x => x.r.totals.ot + x.r.totals.night + x.r.totals.hol))}</td>` : ''}
+          <td>${C.won(sum('leave'))}</td><td>${C.won(sum(x => x.r.gross))}</td><td>${C.won(sum(x => x.r.deductTotal))}</td><td>${C.won(sum(x => x.r.net))}</td></tr>
+      </table>
+    </div>
+    <p class="muted">이름을 누르면 날짜별 기록을 보고 고칠 수 있고, 임금명세서를 뽑을 수 있습니다. ${five ? '상시 5인 이상 사업장으로 계산합니다(가산수당 포함).' : '상시 5인 미만 사업장으로 계산합니다(연장·야간·휴일 가산수당 없음). 설정 탭에서 바꿉니다.'}</p>`;
+  $('payBody').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
+}
+$('prevM').onclick = () => { S.month = C.shiftMonth(S.month, -1); reload(); };
+$('nextM').onclick = () => { S.month = C.shiftMonth(S.month, 1); reload(); };
+$('closeBtn').onclick = async () => {
+  const on = !isClosed();
+  const [y, mo] = S.month.split('-');
+  if (on && !confirm(`${y}년 ${+mo}월을 마감할까요?\n마감하면 알바생은 이 달 기록을 더 고칠 수 없고, 화면에 확정 금액으로 보입니다. 관리자는 계속 고칠 수 있습니다.`)) return;
+  try { await admin('month_close', { month: S.month, on }); await load(); toast(on ? '마감했습니다.' : '마감을 풀었습니다.'); } catch (e) { toast(e.message); }
+};
+
+$('csvBtn').onclick = () => {
+  const rows = calcAll();
+  const five = S.data.config.five_plus;
+  const head = ['이름', '생년월일', '시급', '일한 날', '근로시간', '기본급', '주휴수당', '연장시간', '연장수당', '야간시간', '야간수당', '휴일시간', '휴일수당', '유급휴가', '세전 합계', '공제', '실지급액'];
+  const h = m => Math.round(m / 60 * 100) / 100;
+  const lines = [head, ...rows.map(({ w, r }) => { const T = r.totals; return [w.name, w.birth || '', r.wage, T.days, h(T.workMin), T.base, T.juhyu,
+    h(T.otMin), T.ot, h(T.nightMin), T.night, h(T.holMin), T.hol, T.leave, r.gross, r.deductTotal, r.net]; })];
+  lines.push([], ['날짜별 기록'], ['이름', '날짜', '요일', '출근', '퇴근', '휴게(분)', '근로시간', '유급휴가(시간)', '그날 금액', '메모', '기록 방법']);
+  for (const { w, r } of rows) for (const d of r.days) if (d.log || d.leave)
+    lines.push([w.name, d.date, C.WD[C.dow(d.date)], d.log?.start || '', d.log?.end || '', d.log?.break ?? '', d.sh && !d.sh.open ? h(d.sh.work) : '',
+      d.leave ? h(d.leave.leave) : '', Math.round(d.pay), d.log?.memo || '', { button: '버튼', manual: '직접 입력', admin: '관리자' }[d.log?.source] || '']);
+  const csv = '﻿' + lines.map(l => l.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `잇는식당_급여_${S.month}${five ? '' : ''}.csv`; a.click();
+};
+
+/* ── 사람별 상세 ── */
+function modal(html, wide) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal ${wide ? 'wide' : ''}">${html}</div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  return bg;
+}
+
+function openDetail(id) {
+  S.detail = id;
+  const w = S.data.workers.find(x => x.id === id);
+  const r = calcAll().find(x => x.w.id === id)?.r;
+  const [y, mo] = S.month.split('-');
+  const bg = modal(`
+    <h2>${esc(w.name)} · ${y}년 ${+mo}월</h2>
+    <div class="sumgrid">
+      <div><span>근로시간</span><b>${C.fmtH(r.totals.workMin)}</b></div>
+      <div><span>세전</span><b>${C.won(r.gross)}</b></div>
+      <div><span>실지급</span><b>${C.won(r.net)}</b></div>
+    </div>
+    ${r.warn.length ? `<div class="warnbox">${r.warn.map(x => `${x.date ? md(x.date) + ' ' : ''}${esc(x.text)}`).join('<br>')}</div>` : ''}
+    <div class="bar"><h3 style="margin:0" class="grow">날짜별 기록</h3><button class="btn sm" id="dAdd">+ 기록 추가</button><button class="btn sm" id="dLeave">+ 유급휴가·휴일</button></div>
+    <div class="scroll"><table>
+      <tr><th>날짜</th><th>출근</th><th>퇴근</th><th>휴게</th><th>근로</th>${r.five ? '<th>연장</th><th>야간</th>' : ''}<th>금액</th><th class="l">메모</th><th></th></tr>
+      ${r.days.filter(d => d.log || d.leave).map(d => `
+        ${d.log ? `<tr><td>${md(d.date)} ${C.WD[C.dow(d.date)]}${d.holiday && r.five ? ' <span class="pill red">' + esc(d.holiday) + '</span>' : ''}</td>
+          <td>${d.log.start}</td><td>${d.log.end || '<span class="pill open">비어 있음</span>'}</td><td>${d.log.break}분</td>
+          <td>${d.sh && !d.sh.open ? C.fmtHM(d.sh.work) : '-'}</td>
+          ${r.five ? `<td>${d.otMin ? C.fmtHM(d.otMin) : ''}</td><td>${d.nightMin ? C.fmtHM(d.nightMin) : ''}</td>` : ''}
+          <td>${C.won(d.pay - (d.leavePay || 0))}</td>
+          <td class="l">${esc(d.log.memo || '')} <span class="src">${{ button: '버튼', manual: '직접 입력', admin: '관리자' }[d.log.source] || ''}</span></td>
+          <td><button class="btn sm" data-edit="${d.date}">고치기</button></td></tr>` : ''}
+        ${d.leave ? `<tr><td>${md(d.date)} ${C.WD[C.dow(d.date)]}</td><td colspan="${r.five ? 5 : 3}" class="l">유급휴가·휴일 ${C.fmtHM(d.leave.leave)} ${esc(d.leave.memo || '')}</td>
+          <td>${C.won(d.leavePay)}</td><td></td><td><button class="btn sm warn" data-delleave="${d.date}">지우기</button></td></tr>` : ''}`).join('') || '<tr><td colspan="9" class="l muted">기록이 없습니다.</td></tr>'}
+    </table></div>
+    <h3>주휴수당</h3>
+    ${r.weeks.map(k => `<div class="wk"><span>${md(k.start)}~${md(k.end)} · ${C.fmtHM(k.total)}${!k.inThis ? ' <span class="muted">(다음 달 월급에 들어감)</span>' : ''}</span>
+      <span style="display:flex;gap:14px;align-items:center">${k.inThis && k.eligible ? `<label><input type="checkbox" data-skip="${k.start}" ${k.skipped ? 'checked' : ''}> 결근 있어 빼기</label>` : ''}
+      <b>${!k.inThis ? '' : !k.eligible ? '<span class="muted">15시간 미만</span>' : k.skipped ? '<span class="muted">0원</span>' : C.won(k.pay)}</b></span></div>`).join('')}
+    <p class="hint">한 주에 약속한 근무일을 모두 나오지 않았으면(결근) 그 주 주휴수당은 주지 않아도 됩니다. 지각·조퇴는 결근이 아닙니다.</p>
+    <div class="actions"><button class="btn" id="dSlip">임금명세서</button><button class="btn pri" id="dClose">닫기</button></div>`, true);
+  const q = s => bg.querySelector(s);
+  q('#dClose').onclick = () => bg.remove();
+  q('#dAdd').onclick = () => { bg.remove(); editLog(id, null); };
+  q('#dLeave').onclick = () => { bg.remove(); editLeave(id); };
+  q('#dSlip').onclick = () => { bg.remove(); slip(id); };
+  bg.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { bg.remove(); editLog(id, b.dataset.edit); });
+  bg.querySelectorAll('[data-delleave]').forEach(b => b.onclick = async () => {
+    if (!confirm('유급휴가 기록을 지울까요?')) return;
+    try { await admin('log_delete', { worker_id: id, date: b.dataset.delleave, kind: 'leave' }); bg.remove(); await load(); openDetail(id); } catch (e) { toast(e.message); }
+  });
+  bg.querySelectorAll('[data-skip]').forEach(c => c.onchange = async () => {
+    try { await admin('skip_set', { worker_id: id, week_start: c.dataset.skip, on: c.checked }); bg.remove(); await load(); openDetail(id); } catch (e) { toast(e.message); }
+  });
+}
+
+function editLog(id, date) {
+  const log = date ? S.data.logs.find(l => l.worker_id === id && l.date === date && l.kind === 'work') : null;
+  const w = S.data.workers.find(x => x.id === id);
+  const bg = modal(`<h2>${esc(w.name)} · ${log ? '기록 고치기' : '기록 추가'}</h2>
+    <div class="grid">
+      <div class="field"><label>날짜</label><input type="date" id="eDate" value="${date || S.month + '-01'}" ${log ? 'disabled' : ''}></div>
+      <div class="field"><label>출근</label><input type="time" id="eStart" value="${log?.start || ''}"></div>
+      <div class="field"><label>퇴근</label><input type="time" id="eEnd" value="${log?.end || ''}"></div>
+      <div class="field"><label>휴게 (분)</label><input type="number" id="eBreak" min="0" max="600" step="5" value="${log?.break ?? 30}"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>메모</label><input id="eMemo" value="${esc(log?.memo || '')}"></div>
+    <p class="hint" id="eCalc"></p>
+    <div class="actions">${log ? '<button class="btn warn" id="eDel">지우기</button>' : ''}<button class="btn" id="eCancel">취소</button><button class="btn pri" id="eSave">저장</button></div>`);
+  const q = s => bg.querySelector(s);
+  const upd = () => { const sh = C.shift({ start: q('#eStart').value, end: q('#eEnd').value, break: +q('#eBreak').value });
+    q('#eCalc').textContent = sh && !sh.open ? `근로 ${C.fmtHM(sh.work)}${sh.night ? ` (야간 ${C.fmtHM(sh.night)})` : ''}${sh.shortBreak ? ` · 법정 휴게 ${sh.needBreak}분보다 짧음` : ''}` : ''; };
+  ['#eStart', '#eEnd', '#eBreak'].forEach(s => q(s).oninput = upd); upd();
+  const back = async () => { bg.remove(); await load(); openDetail(id); };
+  q('#eCancel').onclick = () => { bg.remove(); openDetail(id); };
+  q('#eSave').onclick = async () => {
+    if (!q('#eDate').value || !q('#eStart').value) return toast('날짜와 출근 시간을 적으세요.');
+    try { await admin('log_save', { worker_id: id, date: q('#eDate').value, kind: 'work', start: q('#eStart').value, end: q('#eEnd').value, break: +q('#eBreak').value || 0, memo: q('#eMemo').value.trim() }); toast('저장했습니다.'); back(); }
+    catch (e) { toast(e.message); }
+  };
+  if (log) q('#eDel').onclick = async () => {
+    if (!confirm(`${md(date)} 기록을 지울까요?`)) return;
+    try { await admin('log_delete', { worker_id: id, date, kind: 'work' }); toast('지웠습니다.'); back(); } catch (e) { toast(e.message); }
+  };
+}
+
+function editLeave(id) {
+  const w = S.data.workers.find(x => x.id === id);
+  const bg = modal(`<h2>${esc(w.name)} · 유급휴가·휴일</h2>
+    <p class="muted" style="margin-bottom:12px">일하지 않았지만 돈을 주는 날(연차휴가, 약속된 근무일에 걸린 유급휴일 등)을 넣습니다. 적은 시간만큼 시급으로 계산하고, 주휴수당을 따질 때 일한 시간에 더합니다.</p>
+    <div class="grid">
+      <div class="field"><label>날짜</label><input type="date" id="lDate" value="${S.month}-01"></div>
+      <div class="field"><label>인정 시간</label><input type="number" id="lHours" min="0.5" max="8" step="0.5" value="4"><div class="hint">시간 단위 (예: 4.5)</div></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>사유</label><input id="lMemo" placeholder="예: 연차휴가"></div>
+    <div class="actions"><button class="btn" id="lCancel">취소</button><button class="btn pri" id="lSave">저장</button></div>`);
+  const q = s => bg.querySelector(s);
+  q('#lCancel').onclick = () => { bg.remove(); openDetail(id); };
+  q('#lSave').onclick = async () => {
+    const m = Math.round(+q('#lHours').value * 60);
+    if (!q('#lDate').value || !m) return toast('날짜와 시간을 적으세요.');
+    try { await admin('log_save', { worker_id: id, date: q('#lDate').value, kind: 'leave', leave: m, memo: q('#lMemo').value.trim() }); bg.remove(); await load(); openDetail(id); }
+    catch (e) { toast(e.message); }
+  };
+}
+
+/* ── 임금명세서 (근로기준법 48조 2항 기재사항) ── */
+function slip(id) {
+  const w = S.data.workers.find(x => x.id === id);
+  const r = calcAll().find(x => x.w.id === id).r;
+  const T = r.totals, [y, mo] = S.month.split('-');
+  const payDay = C.shiftMonth(S.month, 1) + '-10';
+  const lines = C.methodLines(r);
+  const bg = modal(`<div class="slip">
+    <h1>임금명세서</h1>
+    <div class="meta">${y}년 ${+mo}월분 · 지급일 <input type="date" id="sPay" value="${payDay}" class="noprint" style="border:1px solid #ccc;border-radius:6px;padding:1px 4px"><span id="sPayTxt"></span></div>
+    <table>
+      <tr><th>사업장</th><td>잇는식당</td><th>성명</th><td>${esc(w.name)}</td></tr>
+      <tr><th>생년월일</th><td>${esc(w.birth || '')}</td><th>임금 기간</th><td>${md(r.days[0].date)} ~ ${md(r.days[r.days.length - 1].date)}</td></tr>
+      <tr><th>근로일수</th><td>${T.days}일</td><th>총 근로시간</th><td>${C.fmtH(T.workMin)}</td></tr>
+      <tr><th>연장근로시간</th><td>${C.fmtH(T.otMin)}</td><th>야간근로시간</th><td>${C.fmtH(T.nightMin)}</td></tr>
+      <tr><th>휴일근로시간</th><td>${C.fmtH(T.holMin)}</td><th>시급</th><td>${C.won(r.wage)}</td></tr>
+    </table>
+    <table>
+      <tr><th>지급 항목</th><th style="width:auto">계산 방법</th><th style="text-align:right">금액</th></tr>
+      ${lines.map(([n, how, a]) => `<tr><td>${n}</td><td>${esc(how)}</td><td class="n">${C.won(a)}</td></tr>`).join('')}
+      <tr class="total"><td>지급 합계</td><td></td><td class="n">${C.won(r.gross)}</td></tr>
+    </table>
+    <table>
+      <tr><th>공제 항목</th><th style="width:auto">계산 방법</th><th style="text-align:right">금액</th></tr>
+      ${r.deductions.length ? r.deductions.map(d => `<tr><td>${esc(d.name)}</td><td>${d.name.startsWith('지방') ? '소득세 × 10%' : '지급 합계 × 비율, 10원 미만 버림'}</td><td class="n">${C.won(d.amount)}</td></tr>`).join('') : '<tr><td>없음</td><td></td><td class="n">0원</td></tr>'}
+      <tr class="total"><td>공제 합계</td><td></td><td class="n">${C.won(r.deductTotal)}</td></tr>
+      <tr class="total"><td>실지급액</td><td></td><td class="n">${C.won(r.net)}</td></tr>
+    </table>
+    <p class="foot">시급은 ${y}년 최저임금(${C.won(C.legalMin(S.month + '-01'))}) 이상으로 적용했습니다. 주휴수당은 한 주(월~일) 15시간 이상 근무한 주에 (주 근로시간 ÷ 40 × 8시간)만큼 지급하며, 그 주 일요일이 속한 달에 넣었습니다.${r.five ? ' 연장·야간·휴일 근로에는 시급의 50%(휴일 8시간 초과는 100%)를 더했습니다.' : ''}</p>
+  </div>
+  <div class="actions"><button class="btn" id="sClose">닫기</button><button class="btn pri" id="sPrint">인쇄 · PDF 저장</button></div>`, true);
+  const q = s => bg.querySelector(s);
+  q('#sClose').onclick = () => { bg.remove(); openDetail(id); };
+  q('#sPrint').onclick = () => {
+    const v = q('#sPay').value; q('#sPayTxt').textContent = v ? `${v.slice(0, 4)}년 ${+v.slice(5, 7)}월 ${+v.slice(8)}일` : '';
+    bg.classList.add('print-on'); window.print(); bg.classList.remove('print-on'); q('#sPayTxt').textContent = '';
+  };
+}
+
+/* ── 사람 탭 ── */
+function renderPeople() {
+  $('workerUrl').value = new URL('itneun-pay.html', location.href).href;
+  const ws = S.data.workers;
+  $('peopleBody').innerHTML = ws.length ? `<table>
+    <tr><th>이름</th><th>시급</th><th class="l">공제</th><th class="l">입사일</th><th class="l">생년월일</th><th class="l">상태</th><th></th></tr>
+    ${ws.map(w => `<tr class="${w.active ? '' : 'out'}"><td><b>${esc(w.name)}</b>${w.memo ? `<div class="src">${esc(w.memo)}</div>` : ''}</td>
+      <td>${C.won(w.wage)}${w.wage < C.legalMin(S.today) ? ' <span class="pill red">최저임금 미달</span>' : ''}</td>
+      <td class="l">${DEDUCT[w.deduct]}${w.deduct === 'custom' ? ` ${+w.deduct_rate}%` : ''}</td><td class="l">${w.start_date || ''}</td><td class="l">${esc(w.birth || '')}</td>
+      <td class="l">${w.active ? '일하는 중' : '그만둠'}${w.locked ? ' <span class="pill red">비밀번호 잠김</span>' : ''}</td>
+      <td><button class="btn sm" data-w="${w.id}">고치기</button></td></tr>`).join('')}</table>`
+    : '<p class="muted">아직 등록한 사람이 없습니다. 오른쪽 위 ‘사람 등록’을 누르세요.</p>';
+  $('peopleBody').querySelectorAll('[data-w]').forEach(b => b.onclick = () => editWorker(b.dataset.w));
+}
+$('addWorker').onclick = () => editWorker(null);
+$('copyUrl').onclick = () => { navigator.clipboard.writeText($('workerUrl').value); toast('주소를 복사했습니다.'); };
+
+function editWorker(id) {
+  const w = id ? S.data.workers.find(x => x.id === id) : { wage: C.legalMin(C.addDays(S.today, 16)), deduct: 'none', active: true };
+  const bg = modal(`<h2>${id ? esc(w.name) + ' 고치기' : '사람 등록'}</h2>
+    <div class="grid">
+      <div class="field"><label>이름</label><input id="wName" value="${esc(w.name || '')}"></div>
+      <div class="field"><label>${id ? '비밀번호 새로 정하기 (숫자 4자리)' : '비밀번호 (숫자 4자리)'}</label><input id="wPin" inputmode="numeric" maxlength="4" pattern="\\d{4}" placeholder="${id ? '바꿀 때만 적기' : '예: 0417'}"></div>
+      <div class="field"><label>시급 (원)</label><input type="number" id="wWage" step="10" value="${w.wage}"><div class="hint">2026년 최저 ${C.won(C.MIN_WAGE[2026])} · 2027년 최저 ${C.won(C.MIN_WAGE[2027])}</div></div>
+      <div class="field"><label>공제 방식</label><select id="wDeduct">${Object.entries(DEDUCT).map(([k, v]) => `<option value="${k}" ${w.deduct === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field ${w.deduct === 'custom' ? '' : 'hide'}" id="wRateBox"><label>공제 비율 (%)</label><input type="number" id="wRate" step="0.01" value="${+w.deduct_rate || 0}"></div>
+      <div class="field"><label>입사일</label><input type="date" id="wStart" value="${w.start_date || ''}"></div>
+      <div class="field"><label>생년월일 (임금명세서용)</label><input id="wBirth" placeholder="예: 2003-05-17" value="${esc(w.birth || '')}"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>메모</label><input id="wMemo" value="${esc(w.memo || '')}" placeholder="예: 주말 홀"></div>
+    ${id ? `<label class="toggle" style="margin-top:12px"><input type="checkbox" id="wActive" ${w.active ? '' : 'checked'}><span>그만둔 사람으로 표시<br><span class="muted">알바생 이름 목록에서 빠지고 들어올 수 없습니다. 지난 기록은 남습니다.</span></span></label>` : ''}
+    <p class="hint" style="margin-top:10px">비밀번호는 알바생 본인에게만 알려 주세요. 잊어버리면 여기서 새로 정하면 됩니다.</p>
+    <div class="actions">${id ? '<button class="btn warn" id="wDel">완전히 지우기</button>' : ''}<button class="btn" id="wCancel">취소</button><button class="btn pri" id="wSave">저장</button></div>`);
+  const q = s => bg.querySelector(s);
+  q('#wDeduct').onchange = () => q('#wRateBox').classList.toggle('hide', q('#wDeduct').value !== 'custom');
+  q('#wCancel').onclick = () => bg.remove();
+  q('#wSave').onclick = async () => {
+    const wage = +q('#wWage').value, pin = q('#wPin').value.trim();
+    if (pin && !/^\d{4}$/.test(pin)) return toast('비밀번호는 숫자 4자리로 정하세요.');
+    const min = C.legalMin(S.today);
+    if (wage < min) return toast(`시급은 최저임금 ${C.won(min)} 이상이어야 합니다.`);
+    if (wage < C.MIN_WAGE[2027] && !confirm(`2027년 1월부터 최저임금은 ${C.won(C.MIN_WAGE[2027])}입니다. 2027년 기록은 자동으로 ${C.won(C.MIN_WAGE[2027])}으로 계산합니다. 이대로 저장할까요?`)) return;
+    try {
+      await admin('worker_save', { id: id || '', name: q('#wName').value, pin, wage, deduct: q('#wDeduct').value, deduct_rate: +q('#wRate').value || 0,
+        start_date: q('#wStart').value, birth: q('#wBirth').value.trim(), memo: q('#wMemo').value.trim(), active: id ? !q('#wActive').checked : true });
+      bg.remove(); await load(); toast('저장했습니다.');
+    } catch (e) { toast(e.message); }
+  };
+  if (id) q('#wDel').onclick = async () => {
+    if (!confirm(`${w.name}님과 모든 근무 기록을 지웁니다. 되돌릴 수 없습니다. 임금 기록은 3년 보관해야 하니(근로기준법 42조) 보통은 ‘그만둔 사람으로 표시’를 쓰세요.\n\n그래도 지울까요?`)) return;
+    try { await admin('worker_delete', { id }); bg.remove(); await load(); toast('지웠습니다.'); } catch (e) { toast(e.message); }
+  };
+}
+
+/* ── 설정 탭 ── */
+function renderSettings() {
+  const c = S.data.config;
+  $('tSettings').innerHTML = `
+    <div class="card">
+      <h2>사업장 규모</h2>
+      <label class="toggle"><input type="checkbox" id="cFive" ${c.five_plus ? 'checked' : ''}>
+        <span><b>상시 근로자 5인 이상</b><br><span class="muted">켜면 연장(하루 8시간·한 주 40시간 넘는 시간)·야간(밤 10시~아침 6시)·휴일 근무에 시급의 50%를 더 줍니다(휴일 8시간 넘는 시간은 100%).
+        상시 근로자 수는 한 달 동안 일한 사람 수를 모두 더해 그 달 영업일 수로 나눈 값입니다. 사장 본인은 빼고, 알바생은 모두 넣습니다.</span></span></label>
+    </div>
+    <div class="card">
+      <h2>공휴일</h2>
+      <p class="muted" style="margin-bottom:10px">5인 이상일 때 이 날짜에 일한 시간에 휴일 가산수당을 붙입니다. 한 줄에 하나씩 “날짜 이름”으로 적습니다. 2027년 관공서 공휴일을 미리 넣어 두었습니다(부처님오신날 5월 13일은 확인 필요).</p>
+      <div class="field"><textarea id="cHol" rows="10">${(c.holidays || []).map(h => `${h.d} ${h.n}`).join('\n')}</textarea></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn pri" id="cSave">설정 저장</button></div>
+    </div>
+    <div class="card">
+      <h2>관리자 비밀번호 바꾸기</h2>
+      <div class="grid"><div class="field"><label>새 비밀번호 (6자 이상)</label><input type="password" id="cPass" autocomplete="new-password"></div></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" id="cPassBtn">바꾸기</button></div>
+    </div>
+    <div class="card">
+      <h2>계산 기준</h2>
+      <p class="muted" style="line-height:1.8">
+        · 최저임금: 2026년 시급 10,320원, 2027년 시급 10,700원(고용노동부 고시). 정한 시급이 더 낮으면 최저임금으로 계산합니다.<br>
+        · 쉰 시간(휴게)은 근로시간에서 뺍니다. 4시간 일하면 30분, 8시간 일하면 1시간 이상 쉬게 해야 합니다(근로기준법 54조). 덜 쉰 날은 월급 화면에 표시합니다.<br>
+        · 주휴수당: 한 주(월~일) 15시간 이상 일하면 (주 근로시간 ÷ 40 × 8)시간분, 많아도 8시간분(근로기준법 55조). 결근한 주는 사람별 화면에서 뺍니다.<br>
+        · 임금명세서는 월급을 줄 때 함께 줘야 합니다(근로기준법 48조). 사람별 화면에서 인쇄하거나 PDF로 저장합니다.<br>
+        · 5인 이상 사업장은 공휴일이 유급휴일이고, 주 15시간 이상 일하는 사람에게 연차휴가가 생깁니다. 이런 날은 ‘유급휴가·휴일’로 따로 넣습니다.<br>
+        · 4대보험은 이 프로그램이 계산하지 않습니다. 보험료를 떼는 경우 공제 방식을 ‘직접 정한 비율’로 두거나 세무 대리인 금액을 따릅니다.
+      </p>
+    </div>`;
+  $('cSave').onclick = async () => {
+    const holidays = [];
+    for (const line of $('cHol').value.split('\n').map(s => s.trim()).filter(Boolean)) {
+      const m = line.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);
+      if (!m) return toast(`이 줄을 확인하세요: ${line}`);
+      holidays.push({ d: m[1], n: m[2] || '공휴일' });
+    }
+    holidays.sort((a, b) => a.d.localeCompare(b.d));
+    try { await admin('config_save', { five_plus: $('cFive').checked, holidays }); await load(); toast('저장했습니다.'); } catch (e) { toast(e.message); }
+  };
+  $('cPassBtn').onclick = async () => {
+    const v = $('cPass').value;
+    try { await admin('pass_change', { new: v }); PASS = v; sessionStorage.setItem('itneunPay.admin', v); $('cPass').value = ''; toast('비밀번호를 바꿨습니다.'); } catch (e) { toast(e.message); }
+  };
+}
+
+if (PASS) login();
