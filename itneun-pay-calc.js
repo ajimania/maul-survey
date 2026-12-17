@@ -4,6 +4,7 @@
 //  · 최저임금: 2026년 10,320원 / 2027년 10,700원 (고용노동부 고시). 날짜가 속한 해의 금액을 쓰고,
 //    사람마다 정한 시급이 그보다 낮으면 최저임금으로 계산한다.
 //  · 휴게시간은 근로시간에서 뺀다. 근로 4시간이면 30분, 8시간이면 1시간 이상 쉬어야 한다(근로기준법 54조).
+//    다만 하루 근로가 딱 4시간이면 근로자가 요청할 때 휴게 없이 마칠 수 있다(2026-12-10 시행).
 //  · 주휴수당: 월~일 한 주에 15시간 이상 일하면 (주 근로시간 ÷ 40 × 8)시간분, 최대 8시간분 (근로기준법 55조).
 //    그 주 일요일이 속한 달 월급에 넣는다. 결근한 주는 관리자가 빼도록 한다.
 //  · 상시 5인 이상 사업장만 가산수당 (근로기준법 56조):
@@ -66,7 +67,9 @@ export function shift(log) {
   const nightRaw = NIGHT.reduce((a, [c, d]) => a + overlap(s, e, c, d), 0);
   const night = Math.min(nightRaw, work); // 휴게는 야간 밖에서 쉰 것으로 본다
   const needBreak = work >= 480 ? 60 : work >= 240 ? 30 : 0;
-  return { open: false, s, e, gross, brk, work, night, needBreak, shortBreak: brk < needBreak };
+  // 하루 4시간 근무는 근로자가 요청하면 휴게 없이 마칠 수 있다 (2026-12-10 시행)
+  const fourHour = work === 240 && brk === 0;
+  return { open: false, s, e, gross, brk, work, night, needBreak, fourHour, shortBreak: brk < needBreak && !fourHour };
 }
 
 /* ── 한 달 계산 ──

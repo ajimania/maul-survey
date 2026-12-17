@@ -1,5 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import * as C from './itneun-pay-calc.js';
+import * as K from './itneun-pay-contract.js';
+document.head.insertAdjacentHTML('beforeend', `<style>${K.CONTRACT_CSS}</style>`);
 
 const sb = createClient('https://hncuvjrghniwihhfpata.supabase.co', 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB');
 const $ = id => document.getElementById(id);
@@ -20,6 +22,13 @@ async function admin(action, data = {}) {
   return res;
 }
 
+async function contractApi(action, data = {}) {
+  const { data: res, error } = await sb.rpc('ip_admin_contract', { p_pass: PASS, p_action: action, p_data: data });
+  if (error) throw new Error('서버 연결에 실패했습니다. 잠시 뒤 다시 시도하세요.');
+  if (!res.ok) throw Object.assign(new Error(REASON[res.reason] || '처리하지 못했습니다.'), { reason: res.reason });
+  return res;
+}
+
 /* ── 로그인 ── */
 async function login() {
   PASS = $('pass').value || PASS;
@@ -33,7 +42,8 @@ $('pass').onkeydown = e => { if (e.key === 'Enter') login(); };
 async function load() {
   const month = S.month || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
   const { from, last } = C.monthRange(month);
-  S.data = await admin('load', { from, to: last });
+  const [d, k] = await Promise.all([admin('load', { from, to: last }), contractApi('list')]);
+  S.data = d; S.contracts = k.contracts; S.employer = k.employer || {};
   S.month = month; S.today = S.data.config.today;
   render();
 }
@@ -281,14 +291,16 @@ function renderPeople() {
   $('workerUrl').value = new URL('itneun-pay.html', location.href).href;
   const ws = S.data.workers;
   $('peopleBody').innerHTML = ws.length ? `<table>
-    <tr><th>이름</th><th>시급</th><th class="l">공제</th><th class="l">입사일</th><th class="l">생년월일</th><th class="l">상태</th><th></th></tr>
+    <tr><th>이름</th><th>시급</th><th class="l">공제</th><th class="l">입사일</th><th class="l">생년월일</th><th class="l">상태</th><th class="l">근로계약서</th><th></th></tr>
     ${ws.map(w => `<tr class="${w.active ? '' : 'out'}"><td><b>${esc(w.name)}</b>${w.memo ? `<div class="src">${esc(w.memo)}</div>` : ''}</td>
       <td>${C.won(w.wage)}${w.wage < C.legalMin(S.today) ? ' <span class="pill red">최저임금 미달</span>' : ''}</td>
       <td class="l">${DEDUCT[w.deduct]}${w.deduct === 'custom' ? ` ${+w.deduct_rate}%` : ''}</td><td class="l">${w.start_date || ''}</td><td class="l">${esc(w.birth || '')}</td>
       <td class="l">${w.active ? '일하는 중' : '그만둠'}${w.locked ? ' <span class="pill red">비밀번호 잠김</span>' : ''}</td>
+      <td class="l">${contractPill(w.id)} <button class="btn sm" data-k="${w.id}">계약서</button></td>
       <td><button class="btn sm" data-w="${w.id}">고치기</button></td></tr>`).join('')}</table>`
     : '<p class="muted">아직 등록한 사람이 없습니다. 오른쪽 위 ‘사람 등록’을 누르세요.</p>';
   $('peopleBody').querySelectorAll('[data-w]').forEach(b => b.onclick = () => editWorker(b.dataset.w));
+  $('peopleBody').querySelectorAll('[data-k]').forEach(b => b.onclick = () => openContracts(b.dataset.k));
 }
 $('addWorker').onclick = () => editWorker(null);
 $('copyUrl').onclick = () => { navigator.clipboard.writeText($('workerUrl').value); toast('주소를 복사했습니다.'); };
@@ -362,6 +374,7 @@ function renderSettings() {
         · 4대보험은 이 프로그램이 계산하지 않습니다. 보험료를 떼는 경우 공제 방식을 ‘직접 정한 비율’로 두거나 세무 대리인 금액을 따릅니다.
       </p>
     </div>`;
+  renderEmployer();
   $('cSave').onclick = async () => {
     const holidays = [];
     for (const line of $('cHol').value.split('\n').map(s => s.trim()).filter(Boolean)) {
@@ -376,6 +389,181 @@ function renderSettings() {
     const v = $('cPass').value;
     try { await admin('pass_change', { new: v }); PASS = v; sessionStorage.setItem('itneunPay.admin', v); $('cPass').value = ''; toast('비밀번호를 바꿨습니다.'); } catch (e) { toast(e.message); }
   };
+}
+
+
+/* ── 근로계약서 ── */
+const ST = { sent: ['서명 대기', 'open'], signed: ['서명 완료', 'closed'], void: ['취소함', 'red'] };
+function contractPill(wid) {
+  const c = (S.contracts || []).find(x => x.worker_id === wid && x.status !== 'void');
+  return c ? `<span class="pill ${ST[c.status][1]}">${ST[c.status][0]}</span>` : '<span class="muted">없음</span>';
+}
+const empOK = () => ['name', 'rep', 'addr', 'tel'].every(k => (S.employer[k] || '').trim());
+
+function openContracts(wid) {
+  const w = S.data.workers.find(x => x.id === wid);
+  const list = S.contracts.filter(c => c.worker_id === wid);
+  const bg = modal(`<h2>${esc(w.name)} · 근로계약서</h2>
+    ${list.length ? `<table>
+      <tr><th class="l">만든 날</th><th class="l">계약 시작</th><th>시급</th><th class="l">상태</th><th></th></tr>
+      ${list.map(c => `<tr><td class="l">${c.created_at.slice(0, 10)}</td><td class="l">${c.start || ''}</td><td>${C.won(c.wage)}</td>
+        <td class="l"><span class="pill ${ST[c.status][1]}">${ST[c.status][0]}</span>${c.worker_signed_at ? ` <span class="src">${c.worker_signed_at.slice(0, 10)}</span>` : ''}</td>
+        <td>${c.status !== 'void' ? `<button class="btn sm" data-view="${c.id}">보기</button>` : ''} ${c.status === 'sent' ? `<button class="btn sm warn" data-void="${c.id}">취소</button>` : ''}</td></tr>`).join('')}
+    </table>` : '<p class="muted">아직 만든 계약서가 없습니다.</p>'}
+    <p class="hint" style="margin-top:10px">사장님이 계약서를 만들어 서명하면 ${esc(w.name)}님 근무기록 앱에 서명 요청이 뜹니다. 서명이 끝난 계약서는 고칠 수 없고, 시급이나 근무시간이 바뀌면 새 계약서를 만듭니다.</p>
+    <div class="actions"><button class="btn" id="kClose">닫기</button><button class="btn pri" id="kNew">새 계약서 만들기</button></div>`);
+  const q = x => bg.querySelector(x);
+  q('#kClose').onclick = () => bg.remove();
+  q('#kNew').onclick = () => {
+    if (!empOK()) { toast('설정 탭에서 사업주 정보를 먼저 채우세요.'); return; }
+    bg.remove(); newContract(wid);
+  };
+  bg.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { bg.remove(); viewContract(b.dataset.view, wid); });
+  bg.querySelectorAll('[data-void]').forEach(b => b.onclick = async () => {
+    if (!confirm('서명 전인 이 계약서를 취소할까요? 알바생 화면의 서명 요청도 사라집니다.')) return;
+    try { await contractApi('void', { id: b.dataset.void }); await load(); bg.remove(); openContracts(wid); toast('취소했습니다.'); } catch (e) { toast(e.message); }
+  });
+}
+
+function newContract(wid, prev) {
+  const w = S.data.workers.find(x => x.id === wid);
+  const last = prev || S.contracts.find(c => c.worker_id === wid && c.status !== 'void');
+  const base = prev || {
+    start: w.start_date || S.today, end: '', job: K.JOB_DEFAULT, holiday_dow: '일', wage: Math.max(w.wage, C.legalMin(w.start_date || S.today)),
+    bonus: '없음', other_pay: '없음', pay_day: S.employer.pay_day || 5,
+    insurance: { employment: false, accident: true, pension: false, health: false },
+    schedule: K.DAYS.map(() => ({ on: false, start: '10:00', end: '15:00', brk: 30 }))
+  };
+  const bg = modal(`<h2>${esc(w.name)} · 새 근로계약서</h2>
+    ${last && !prev ? '<div class="okbox">이미 계약서가 있습니다. 새로 만들면 서명 전인 이전 계약서는 자동으로 취소됩니다.</div>' : ''}
+    <div class="grid">
+      <div class="field"><label>계약 시작일</label><input type="date" id="tStart" value="${base.start}"></div>
+      <div class="field"><label>계약 종료일 (없으면 비움)</label><input type="date" id="tEnd" value="${base.end || ''}"></div>
+      <div class="field"><label>시급 (원)</label><input type="number" id="tWage" step="10" value="${base.wage}"></div>
+      <div class="field"><label>월급날 (다음 달)</label><input type="number" id="tPay" min="1" max="28" value="${base.pay_day}"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>하는 일</label><input id="tJob" value="${esc(base.job)}"></div>
+    <h3>요일별 근무시간</h3>
+    <div class="scroll"><table id="tSch">
+      <tr><th class="l">요일</th><th class="l">근무</th><th>출근</th><th>퇴근</th><th>휴게(분)</th><th>근로시간</th></tr>
+      ${K.DAYS.map((d, i) => { const r = base.schedule[i]; return `<tr data-i="${i}"><td class="l">${d}</td>
+        <td class="l"><input type="checkbox" class="sOn" ${r.on ? 'checked' : ''}></td>
+        <td><input type="time" class="sS" value="${r.start}"></td><td><input type="time" class="sE" value="${r.end}"></td>
+        <td><input type="number" class="sB" min="0" step="5" value="${r.brk}" style="width:70px"></td><td class="sM"></td></tr>`; }).join('')}
+    </table></div>
+    <p class="hint" id="tWeek"></p>
+    <div class="grid" style="margin-top:12px">
+      <div class="field"><label>주휴일</label><select id="tHol">${K.DAYS.map(d => `<option ${d === base.holiday_dow ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+      <div class="field"><label>상여금</label><input id="tBonus" value="${esc(base.bonus)}"></div>
+      <div class="field"><label>기타급여 (제수당)</label><input id="tOther" value="${esc(base.other_pay)}"></div>
+    </div>
+    <h3>사회보험</h3>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">${[['employment', '고용보험'], ['accident', '산재보험'], ['pension', '국민연금'], ['health', '건강보험']].map(([k, n]) =>
+      `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="ins" data-k="${k}" ${base.insurance[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
+    <p class="hint">산재보험은 근로자를 한 명이라도 쓰면 법에 따라 적용됩니다.</p>
+    <div class="actions"><button class="btn" id="tCancel">취소</button><button class="btn pri" id="tNext">미리 보고 서명하기</button></div>`, true);
+  const q = x => bg.querySelector(x);
+  const read = () => ({
+    start: q('#tStart').value, end: q('#tEnd').value, wage: +q('#tWage').value, pay_day: +q('#tPay').value,
+    job: q('#tJob').value.trim(), holiday_dow: q('#tHol').value, bonus: q('#tBonus').value.trim() || '없음', other_pay: q('#tOther').value.trim() || '없음',
+    insurance: Object.fromEntries([...bg.querySelectorAll('.ins')].map(c => [c.dataset.k, c.checked])),
+    schedule: [...bg.querySelectorAll('#tSch tr[data-i]')].map(tr => ({ on: tr.querySelector('.sOn').checked, start: tr.querySelector('.sS').value, end: tr.querySelector('.sE').value, brk: +tr.querySelector('.sB').value || 0 }))
+  });
+  const upd = () => {
+    const t = read();
+    bg.querySelectorAll('#tSch tr[data-i]').forEach((tr, i) => {
+      const r = t.schedule[i], m = K.dayMin(r);
+      tr.querySelector('.sM').textContent = r.on ? C.fmtHM(m) : '';
+      tr.style.opacity = r.on ? 1 : .5;
+      const need = m > 240 && m < 480 ? 30 : m >= 480 ? 60 : 0;
+      tr.querySelector('.sM').style.color = r.on && r.brk < need ? 'var(--red)' : '';
+    });
+    const wk = K.weeklyMin(t.schedule);
+    q('#tWeek').textContent = `1주 소정근로시간 ${C.fmtHM(wk)} · ${wk >= 900 ? '주휴수당 대상 (주 15시간 이상)' : '주 15시간 미만이라 주휴수당 대상 아님'}`;
+  };
+  bg.addEventListener('input', upd); bg.addEventListener('change', upd); upd();
+  q('#tCancel').onclick = () => bg.remove();
+  q('#tNext').onclick = () => {
+    const t = read();
+    if (!t.start) return toast('계약 시작일을 적으세요.');
+    if (t.end && t.end < t.start) return toast('종료일이 시작일보다 빠릅니다.');
+    if (!t.schedule.some(r => r.on)) return toast('근무하는 요일을 하나 이상 고르세요.');
+    const min = C.legalMin(t.start);
+    if (t.wage < min) return toast(`시급은 ${t.start.slice(0, 4)}년 최저임금 ${C.won(min)} 이상이어야 합니다.`);
+    if (t.end && t.end.slice(0, 4) > t.start.slice(0, 4) && t.wage < C.legalMin(t.end)) return toast(`계약 기간 중 ${t.end.slice(0, 4)}년 최저임금 ${C.won(C.legalMin(t.end))} 이상으로 정하세요.`);
+    const bad = t.schedule.find(r => r.on && (!r.start || !r.end || !K.dayMin(r)));
+    if (bad) return toast('근무하는 요일의 출근·퇴근 시간을 확인하세요.');
+    bg.remove(); signContract(wid, t);
+  };
+}
+
+function signContract(wid, form) {
+  const w = S.data.workers.find(x => x.id === wid);
+  const E = S.employer;
+  const terms = { v: 1, made: S.today,
+    employer: { name: E.name, store: E.store || '', rep: E.rep, addr: E.addr, tel: E.tel },
+    worker: { name: w.name, birth: w.birth || '' },
+    ...form, five_plus: !!S.data.config.five_plus };
+  const bg = modal(`<h2>미리 보기 · 사업주 서명</h2>
+    <div style="max-height:46vh;overflow:auto;margin-bottom:14px">${K.contractHTML(terms)}</div>
+    <div class="field"><label>사업주 서명 (아래 칸에 손가락이나 마우스로)</label>
+      <canvas id="pad" style="width:100%;height:150px;border:1px dashed #bbb;border-radius:10px;background:#fff;display:block"></canvas></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <button class="btn sm" id="pClear">다시 쓰기</button>
+      ${E.sign ? '<button class="btn sm" id="pSaved">저장한 서명 쓰기</button>' : ''}
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="pKeep" ${E.sign ? '' : 'checked'}> 이 서명을 저장해 다음 계약서에도 쓰기</label>
+    </div>
+    <div class="actions"><button class="btn" id="pBack">고치러 돌아가기</button><button class="btn pri" id="pSend">서명하고 ${esc(w.name)}님에게 보내기</button></div>`, true);
+  const q = x => bg.querySelector(x);
+  const pad = K.signaturePad(q('#pad'));
+  if (E.sign) pad.load(E.sign);
+  q('#pClear').onclick = () => pad.clear();
+  if (E.sign) q('#pSaved').onclick = () => pad.load(E.sign);
+  q('#pBack').onclick = () => { bg.remove(); newContract(wid, form); };
+  q('#pSend').onclick = async () => {
+    if (pad.isEmpty()) return toast('서명을 먼저 하세요.');
+    const sign = pad.toDataURL();
+    q('#pSend').disabled = true;
+    try {
+      if (q('#pKeep').checked) { S.employer = { ...S.employer, sign }; await contractApi('employer_save', { employer: S.employer }); }
+      await contractApi('create', { worker_id: wid, terms, employer_sign: sign });
+      bg.remove(); await load(); openContracts(wid); toast(`${w.name}님 앱에 서명 요청을 보냈습니다.`);
+    } catch (e) { toast(e.message); q('#pSend').disabled = false; }
+  };
+}
+
+async function viewContract(cid, wid) {
+  let c;
+  try { c = (await contractApi('get', { id: cid })).contract; } catch (e) { return toast(e.message); }
+  const bg = modal(`${K.contractHTML(c.terms, { ...c })}
+    <div class="actions"><button class="btn" id="vBack">닫기</button><button class="btn pri" id="vPrint">인쇄 · PDF 저장</button></div>`, true);
+  bg.querySelector('#vBack').onclick = () => { bg.remove(); openContracts(wid); };
+  bg.querySelector('#vPrint').onclick = () => { bg.classList.add('print-on'); window.print(); bg.classList.remove('print-on'); };
+}
+
+function renderEmployer() {
+  const E = S.employer || {};
+  $('tSettings').insertAdjacentHTML('afterbegin', `<div class="card">
+    <h2>사업주 정보 (근로계약서에 들어감)</h2>
+    <div class="grid">
+      <div class="field"><label>사업체명</label><input id="eName" value="${esc(E.name || '')}"></div>
+      <div class="field"><label>매장 이름</label><input id="eStore" value="${esc(E.store || '')}"></div>
+      <div class="field"><label>대표자</label><input id="eRep" value="${esc(E.rep || '')}"></div>
+      <div class="field"><label>전화</label><input id="eTel" value="${esc(E.tel || '')}"></div>
+      <div class="field"><label>월급날 기본값 (다음 달 며칠)</label><input type="number" id="ePay" min="1" max="28" value="${E.pay_day || 5}"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>사업장 주소</label><input id="eAddr" value="${esc(E.addr || '')}"></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      ${E.sign ? `<span class="muted">저장한 서명</span><img src="${E.sign}" style="height:44px;background:#fff;border:1px solid var(--line);border-radius:8px"><button class="btn sm warn" id="eSignDel">서명 지우기</button>` : '<span class="muted">저장한 서명 없음 (첫 계약서를 만들 때 저장됩니다)</span>'}
+    </div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn pri" id="eSave">사업주 정보 저장</button></div>
+  </div>`);
+  const save = async next => {
+    try { await contractApi('employer_save', { employer: next }); S.employer = next; toast('저장했습니다.'); render(); } catch (e) { toast(e.message); }
+  };
+  $('eSave').onclick = () => save({ ...S.employer, name: $('eName').value.trim(), store: $('eStore').value.trim(), rep: $('eRep').value.trim(),
+    tel: $('eTel').value.trim(), addr: $('eAddr').value.trim(), pay_day: +$('ePay').value || 5 });
+  if (E.sign) $('eSignDel').onclick = () => { const n = { ...S.employer }; delete n.sign; save(n); };
 }
 
 if (PASS) login();

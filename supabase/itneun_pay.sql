@@ -370,3 +370,144 @@ insert into public.itneun_pay_config (id, admin_hash, holidays) values (1, '<관
   {"d":"2027-10-03","n":"개천절"},{"d":"2027-10-04","n":"대체공휴일(개천절)"},{"d":"2027-10-09","n":"한글날"},
   {"d":"2027-10-11","n":"대체공휴일(한글날)"},{"d":"2027-12-25","n":"성탄절"},{"d":"2027-12-27","n":"대체공휴일(성탄절)"}]'::jsonb)
 on conflict (id) do nothing;
+
+-- 7) 근로계약서 전자서명 (2026-12-17 추가) ─────────────────────
+-- 사업주가 관리 화면에서 계약서를 만들고 서명해 보내면(status 'sent'),
+-- 알바생이 근무기록 앱에서 읽고 서명한다(status 'signed'). 서명한 계약서는 고칠 수 없다.
+-- 바꿀 일이 생기면 새 계약서를 만든다. 보내기만 하고 아직 서명 전인 계약서는 취소(void)할 수 있다.
+-- 사업주 정보(사업체명·대표자·주소·전화·저장한 서명)는 config.employer 에 둔다(이 파일에는 적지 않음).
+alter table public.itneun_pay_config add column if not exists employer jsonb not null default '{}'::jsonb;
+
+create table if not exists public.itneun_pay_contracts (
+  id                 uuid primary key default gen_random_uuid(),
+  worker_id          uuid not null references public.itneun_pay_workers(id) on delete cascade,
+  status             text not null default 'sent' check (status in ('sent','signed','void')),
+  terms              jsonb not null,        -- 계약 내용 전체
+  terms_hash         text not null,         -- sha256(terms::text)
+  employer_sign      text not null,         -- 서명 그림 (data:image/png)
+  employer_signed_at timestamptz not null default now(),
+  worker_sign        text,
+  worker_info        jsonb,                 -- 서명할 때 적은 주소·연락처
+  worker_signed_at   timestamptz,
+  worker_ip          text,
+  worker_ua          text,
+  created_at         timestamptz not null default now()
+);
+create index if not exists itneun_pay_contracts_worker on public.itneun_pay_contracts (worker_id);
+alter table public.itneun_pay_contracts enable row level security;
+revoke all on public.itneun_pay_contracts from anon, authenticated;
+
+-- 관리자 비밀번호 확인 ('ok' / 'pass' / 'locked')
+create or replace function public.ip__admin_check(p_pass text)
+returns text language plpgsql security definer set search_path = public as $$
+declare c public.itneun_pay_config%rowtype;
+begin
+  select * into c from public.itneun_pay_config where id = 1;
+  if c.admin_lock is not null and c.admin_lock > now() then return 'locked'; end if;
+  if c.admin_hash <> public.ip__hash(p_pass) then
+    update public.itneun_pay_config
+       set admin_fail = admin_fail + 1,
+           admin_lock = case when admin_fail + 1 >= 10 then now() + interval '10 minutes' else null end
+     where id = 1;
+    return 'pass';
+  end if;
+  if c.admin_fail > 0 then update public.itneun_pay_config set admin_fail = 0, admin_lock = null where id = 1; end if;
+  return 'ok';
+end $$;
+
+create or replace function public.ip__contract_json(c public.itneun_pay_contracts, p_full boolean)
+returns jsonb language sql immutable as $$
+  select jsonb_build_object('id', c.id, 'worker_id', c.worker_id, 'status', c.status,
+    'created_at', c.created_at, 'worker_signed_at', c.worker_signed_at, 'terms_hash', c.terms_hash,
+    'start', c.terms->>'start', 'end', c.terms->>'end', 'wage', c.terms->'wage')
+  || case when p_full then jsonb_build_object('terms', c.terms, 'employer_sign', c.employer_sign,
+       'employer_signed_at', c.employer_signed_at, 'worker_sign', c.worker_sign, 'worker_info', c.worker_info,
+       'worker_ip', c.worker_ip) else '{}'::jsonb end
+$$;
+
+-- 알바생: 내 계약서 (취소된 것 제외)
+create or replace function public.ip_contracts(p_id uuid, p_pin text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v uuid;
+begin
+  begin v := public.ip__auth(p_id, p_pin);
+  exception when others then return jsonb_build_object('ok', false, 'reason', 'locked'); end;
+  if v is null then return jsonb_build_object('ok', false, 'reason', 'pin'); end if;
+  return jsonb_build_object('ok', true, 'contracts', coalesce((
+    select jsonb_agg(public.ip__contract_json(c, true) order by c.created_at desc)
+      from public.itneun_pay_contracts c where c.worker_id = v and c.status <> 'void'), '[]'::jsonb));
+end $$;
+
+-- 알바생: 서명
+create or replace function public.ip_contract_sign(p_id uuid, p_pin text, p_contract uuid,
+  p_hash text, p_sign text, p_info jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v uuid; c public.itneun_pay_contracts%rowtype; h json;
+begin
+  begin v := public.ip__auth(p_id, p_pin);
+  exception when others then return jsonb_build_object('ok', false, 'reason', 'locked'); end;
+  if v is null then return jsonb_build_object('ok', false, 'reason', 'pin'); end if;
+  select * into c from public.itneun_pay_contracts where id = p_contract and worker_id = v for update;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'notfound'); end if;
+  if c.status <> 'sent' then return jsonb_build_object('ok', false, 'reason', 'status'); end if;
+  if c.terms_hash <> p_hash then return jsonb_build_object('ok', false, 'reason', 'changed'); end if;
+  if p_sign is null or p_sign not like 'data:image/png;base64,%' or length(p_sign) < 500 or length(p_sign) > 400000 then
+    return jsonb_build_object('ok', false, 'reason', 'sign');
+  end if;
+  if coalesce(trim(p_info->>'addr'), '') = '' or coalesce(trim(p_info->>'phone'), '') = '' then
+    return jsonb_build_object('ok', false, 'reason', 'info');
+  end if;
+  begin h := nullif(current_setting('request.headers', true), '')::json; exception when others then h := null; end;
+  update public.itneun_pay_contracts set
+    status = 'signed', worker_sign = p_sign,
+    worker_info = jsonb_build_object('addr', trim(p_info->>'addr'), 'phone', trim(p_info->>'phone')),
+    worker_signed_at = now(),
+    worker_ip = trim(split_part(coalesce(h->>'x-forwarded-for', h->>'x-real-ip', ''), ',', 1)),
+    worker_ua = left(h->>'user-agent', 300)
+  where id = c.id returning * into c;
+  return jsonb_build_object('ok', true, 'contract', public.ip__contract_json(c, true));
+end $$;
+
+-- 관리자: 계약서
+create or replace function public.ip_admin_contract(p_pass text, p_action text, p_data jsonb default '{}'::jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r text; c public.itneun_pay_contracts%rowtype;
+begin
+  r := public.ip__admin_check(p_pass);
+  if r <> 'ok' then return jsonb_build_object('ok', false, 'reason', r); end if;
+
+  if p_action = 'list' then
+    return jsonb_build_object('ok', true,
+      'employer', (select employer from public.itneun_pay_config where id = 1),
+      'contracts', coalesce((select jsonb_agg(public.ip__contract_json(x, false) order by x.created_at desc)
+                               from public.itneun_pay_contracts x), '[]'::jsonb));
+  elsif p_action = 'get' then
+    select * into c from public.itneun_pay_contracts where id = (p_data->>'id')::uuid;
+    if not found then return jsonb_build_object('ok', false, 'reason', 'notfound'); end if;
+    return jsonb_build_object('ok', true, 'contract', public.ip__contract_json(c, true));
+  elsif p_action = 'create' then
+    if p_data->'terms' is null or coalesce(p_data->>'employer_sign', '') not like 'data:image/png;base64,%' then
+      return jsonb_build_object('ok', false, 'reason', 'input');
+    end if;
+    update public.itneun_pay_contracts set status = 'void'
+     where worker_id = (p_data->>'worker_id')::uuid and status = 'sent';
+    insert into public.itneun_pay_contracts (worker_id, terms, terms_hash, employer_sign)
+    values ((p_data->>'worker_id')::uuid, p_data->'terms',
+            encode(sha256(convert_to((p_data->'terms')::text, 'UTF8')), 'hex'), p_data->>'employer_sign')
+    returning * into c;
+    return jsonb_build_object('ok', true, 'contract', public.ip__contract_json(c, true));
+  elsif p_action = 'void' then
+    update public.itneun_pay_contracts set status = 'void'
+     where id = (p_data->>'id')::uuid and status = 'sent';
+    return jsonb_build_object('ok', true);
+  elsif p_action = 'employer_save' then
+    update public.itneun_pay_config set employer = coalesce(p_data->'employer', '{}'::jsonb), updated_at = now() where id = 1;
+    return jsonb_build_object('ok', true);
+  end if;
+  return jsonb_build_object('ok', false, 'reason', 'action');
+end $$;
+
+revoke execute on function public.ip__admin_check(text) from public, anon, authenticated;
+grant execute on function public.ip_contracts(uuid, text) to anon;
+grant execute on function public.ip_contract_sign(uuid, text, uuid, text, text, jsonb) to anon;
+grant execute on function public.ip_admin_contract(text, text, jsonb) to anon;

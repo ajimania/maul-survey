@@ -104,6 +104,19 @@ summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .loading{text-align:center;color:var(--sub);padding:40px 0}
+.ask{background:#fbeed9;border:1px solid #efd3a8;border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.ask b{display:block;font-size:17px;margin-bottom:4px}
+.ask p{font-size:13px;color:var(--sub);margin-bottom:12px}
+.full{position:fixed;inset:0;background:var(--bg);z-index:25;overflow:auto;-webkit-overflow-scrolling:touch}
+.full .in{max-width:640px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+.full .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.full .top b{font-size:16px}
+.sigpad{width:100%;height:170px;border:2px dashed #c9bfa9;border-radius:14px;background:#fff;display:block}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0;cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.klist button{display:flex;justify-content:space-between;width:100%;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
+.klist button:last-child{border-bottom:0}
+@media print{body>*:not(.print-on){display:none!important}.print-on{position:static!important;overflow:visible!important}.print-on .noprint{display:none!important}.print-on .in{padding:0;max-width:none}.print-on .ct{border:0;padding:0}@page{size:A4;margin:14mm}}
 </style>
 </head>
 <body>
@@ -136,6 +149,7 @@ summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
 
   <!-- 3. 기록 -->
   <section id="sMain" class="hide">
+    <div id="contractCard"></div>
     <div class="card" id="todayCard"></div>
     <div class="card">
       <div class="mnav"><button id="prevM" aria-label="이전 달">‹</button><b id="mTitle"></b><button id="nextM" aria-label="다음 달">›</button></div>
@@ -148,6 +162,7 @@ summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
       </div>
       <div id="logList"></div>
     </div>
+    <div id="myContracts"></div>
   </section>
 
   <div class="loading" id="boot">불러오는 중…</div>
@@ -157,6 +172,8 @@ summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import * as C from './itneun-pay-calc.js';
+import * as K from './itneun-pay-contract.js';
+document.head.insertAdjacentHTML('beforeend', `<style>${K.CONTRACT_CSS}</style>`);
 
 const sb = createClient('https://hncuvjrghniwihhfpata.supabase.co', 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB');
 const $ = id => document.getElementById(id);
@@ -209,7 +226,7 @@ $('pad').onclick = async e => {
   }
 };
 $('pinBack').onclick = () => { me = null; boot(); };
-$('logout').onclick = () => { localStorage.removeItem(KEY); me = null; S = { month: null }; $('who').classList.add('hide'); boot(); };
+$('logout').onclick = () => { localStorage.removeItem(KEY); me = null; S = { month: null }; $('contractCard').innerHTML = ''; $('myContracts').innerHTML = ''; $('who').classList.add('hide'); boot(); };
 
 /* ── 한 달 불러오기 ── */
 async function loadMonth(fromPin) {
@@ -228,6 +245,7 @@ async function loadMonth(fromPin) {
   S.month = month; S.data = res; S.today = res.config.today;
   $('whoName').textContent = me.name; $('who').classList.remove('hide');
   render(); show('sMain');
+  if (!S.contracts) loadContracts();
   return true;
 }
 async function refresh() { await loadMonth(); }
@@ -381,7 +399,8 @@ function openSheet(date, afterOut) {
     const sh = C.shift({ start: s, end: e, break: +v('fBreak').value });
     const w = C.effWage(S.data.worker.wage, v('fDate').value);
     v('fCalc').innerHTML = `일한 시간 <b>${C.fmtHM(sh.work)}</b> · 기본급 ${C.won(sh.work * w / 60)}${sh.e > 1440 ? '<br>자정을 넘긴 근무로 계산해요.' : ''}
-      ${sh.shortBreak ? `<br><span style="color:var(--red)">${C.fmtHM(sh.work)} 일하면 ${sh.needBreak}분 이상 쉬어야 해요. 실제로 쉰 시간을 적으세요.</span>` : ''}`;
+      ${sh.shortBreak ? `<br><span style="color:var(--red)">${C.fmtHM(sh.work)} 일하면 ${sh.needBreak}분 이상 쉬어야 해요. 실제로 쉰 시간을 적으세요.</span>` : ''}
+      ${sh.fourHour ? '<br>4시간 근무는 내가 요청하면 쉬지 않고 마칠 수 있어요.' : ''}`;
   };
   ['fStart', 'fEnd', 'fBreak', 'fDate'].forEach(id => v(id).addEventListener('input', upd)); upd();
   const close = () => bg.remove();
@@ -405,6 +424,70 @@ function openSheet(date, afterOut) {
       if (!res.ok) { toast(REASON[res.reason] || '다시 시도하세요.'); return; }
       close(); await refresh(); toast('지웠어요.');
     } catch (err) { toast(err.message); }
+  };
+}
+
+
+/* ── 근로계약서 ── */
+const KREASON = { status: '이미 서명했거나 취소된 계약서예요.', changed: '계약서 내용이 바뀌었어요. 다시 열어 주세요.', sign: '서명을 다시 해 주세요.', info: '주소와 연락처를 적으세요.', notfound: '계약서를 찾을 수 없어요.' };
+async function loadContracts() {
+  try {
+    const res = await rpc('ip_contracts', { p_id: me.id, p_pin: me.pin });
+    if (!res.ok) return;
+    S.contracts = res.contracts;
+    renderContracts();
+  } catch (e) { /* 계약서는 다음에 다시 불러옴 */ }
+}
+function renderContracts() {
+  const list = S.contracts || [];
+  const pend = list.find(c => c.status === 'sent');
+  $('contractCard').innerHTML = pend ? `<div class="ask"><b>근로계약서가 왔어요</b>
+    <p>읽어 보고 서명하세요. 서명한 계약서는 이 앱에서 언제든 다시 볼 수 있어요.</p>
+    <button class="btn btn-in" id="kOpen">계약서 읽고 서명하기</button></div>` : '';
+  if (pend) $('kOpen').onclick = () => openContract(pend);
+  const signed = list.filter(c => c.status === 'signed');
+  $('myContracts').innerHTML = signed.length ? `<div class="card"><h2>내 근로계약서</h2><div class="klist">
+    ${signed.map(c => `<button data-c="${c.id}"><span>${c.start} 시작 · 시급 ${C.won(c.wage)}</span><span class="muted">${c.worker_signed_at.slice(0, 10)} 서명 ›</span></button>`).join('')}</div></div>` : '';
+  $('myContracts').querySelectorAll('[data-c]').forEach(b => b.onclick = () => openContract(list.find(c => c.id === b.dataset.c)));
+}
+function openContract(c) {
+  const signing = c.status === 'sent';
+  const box = document.createElement('div');
+  box.className = 'full';
+  box.innerHTML = `<div class="in">
+    <div class="top noprint"><b>${signing ? '근로계약서 서명' : '내 근로계약서'}</b><button class="link" id="kX" style="margin:0">닫기</button></div>
+    <div id="kDoc">${K.contractHTML(c.terms, c)}</div>
+    ${signing ? `<div class="card noprint" style="margin-top:14px">
+      <h2>근로자 정보</h2>
+      <div class="field"><label>주소</label><input id="kAddr" autocomplete="street-address" placeholder="예: 서울시 서대문구 ○○로 00"></div>
+      <div class="field"><label>연락처</label><input id="kPhone" type="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+      <h2 style="margin-top:6px">서명</h2>
+      <canvas class="sigpad" id="kPad"></canvas>
+      <button class="link" id="kClear">다시 쓰기</button>
+      <label class="agree"><input type="checkbox" id="kAgree"><span>계약서 내용을 모두 읽었고, 이 내용으로 근로계약을 맺는 데 동의합니다.</span></label>
+      <button class="btn btn-in" id="kSign">서명해서 계약하기</button>
+    </div>` : `<button class="btn btn-line noprint" id="kPrint" style="margin-top:14px">저장하거나 인쇄하기 (PDF)</button>`}
+  </div>`;
+  document.body.appendChild(box);
+  document.body.style.overflow = 'hidden';
+  const q = x => box.querySelector(x);
+  const close = () => { box.remove(); document.body.style.overflow = ''; };
+  q('#kX').onclick = close;
+  if (!signing) { q('#kPrint').onclick = () => { box.classList.add('print-on'); window.print(); box.classList.remove('print-on'); }; return; }
+  const pad = K.signaturePad(q('#kPad'));
+  q('#kClear').onclick = () => pad.clear();
+  q('#kSign').onclick = async () => {
+    const addr = q('#kAddr').value.trim(), phone = q('#kPhone').value.trim();
+    if (!addr || !phone) return toast('주소와 연락처를 적으세요.');
+    if (pad.isEmpty()) return toast('서명 칸에 서명하세요.');
+    if (!q('#kAgree').checked) return toast('동의에 체크하세요.');
+    q('#kSign').disabled = true;
+    try {
+      const res = await rpc('ip_contract_sign', { p_id: me.id, p_pin: me.pin, p_contract: c.id, p_hash: c.terms_hash, p_sign: pad.toDataURL(), p_info: { addr, phone } });
+      if (!res.ok) { toast(KREASON[res.reason] || REASON[res.reason] || '다시 시도하세요.'); q('#kSign').disabled = false; return; }
+      close(); await loadContracts(); toast('계약서에 서명했어요.');
+      openContract(res.contract);
+    } catch (e) { toast(e.message); q('#kSign').disabled = false; }
   };
 }
 
