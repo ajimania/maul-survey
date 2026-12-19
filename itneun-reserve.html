@@ -46,7 +46,7 @@ label.f span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .cnt{display:flex;align-items:center;gap:12px}
 .cnt button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:600;line-height:1}
 .cnt button:disabled{opacity:.35;cursor:default}
-.cnt output{min-width:44px;text-align:center;font-size:22px;font-weight:700}
+.cnt output{min-width:64px;text-align:center;font-size:22px;font-weight:700}
 .cnt .tot{font-size:14px;color:var(--sub);margin-left:auto}
 .cnt .tot b{color:var(--ink)}
 .hint{font-size:13px;color:var(--sub);margin-top:6px}
@@ -93,12 +93,11 @@ footer{text-align:center;font-size:12px;color:var(--sub);margin-top:26px}
       </label>
 
       <div class="f" style="margin-bottom:16px">
-        <span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">동반자 수 <small style="font-weight:500;color:var(--sub)">본인 빼고</small></span>
+        <span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">인원 <small style="font-weight:500;color:var(--sub)">본인 포함</small></span>
         <div class="cnt">
           <button type="button" id="minus" aria-label="한 명 빼기">−</button>
-          <output id="comp">0</output>
+          <output id="comp">1명</output>
           <button type="button" id="plus" aria-label="한 명 더하기">+</button>
-          <div class="tot">모두 <b id="party">1</b>명</div>
         </div>
         <div class="hint" id="compHint"></div>
       </div>
@@ -178,8 +177,7 @@ $('slots').addEventListener('click', e => {
 function maxComp(){ return Math.max(0, Math.min(14, (picked ? seatsOf(picked) : 15) - 1)); }
 function renderCount(){
   if (comp > maxComp()) comp = maxComp();
-  $('comp').value = comp;
-  $('party').textContent = comp + 1;
+  $('comp').value = `${comp + 1}명`;
   $('minus').disabled = comp <= 0;
   $('plus').disabled = comp >= maxComp();
   $('compHint').textContent = picked && comp >= maxComp() && maxComp() < 14
@@ -234,7 +232,7 @@ $('form').addEventListener('submit', async e => {
   $('sum').innerHTML = `
     <div><span>날짜</span><span>12월 24일(목)</span></div>
     <div><span>시간</span><span>${s.label} · ${range(s)}</span></div>
-    <div><span>인원</span><span>${comp + 1}명${comp ? ` (동반 ${comp}명)` : ''}</span></div>
+    <div><span>인원</span><span>${comp + 1}명</span></div>
     <div><span>이름</span><span>${name.replace(/[<>&]/g, '')}</span></div>
     <div><span>연락처</span><span>${$('phone').value}</span></div>`;
   $('formView').classList.add('hide');
