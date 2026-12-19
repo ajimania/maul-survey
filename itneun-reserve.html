@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe4">
+<title>잇는식당 12월 24일 예약</title>
+<meta property="og:title" content="잇는식당 12월 24일 예약">
+<meta property="og:description" content="12월 24일(목) 저녁, 1부 오후 5시 · 2부 오후 6시 반">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f5efe4;--card:#fffdf8;--ink:#2a2823;--sub:#6f6a5f;--line:#e4dccb;--green:#2f5b3c;--green2:#e4ede3;--red:#b5452f;--red2:#f7e3dd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:28px 18px 60px}
+.hide{display:none!important}
+
+.top{margin-bottom:22px}
+.brand{font-size:14px;font-weight:700;color:var(--green);letter-spacing:.02em}
+h1{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.3;margin:6px 0 10px}
+.lead{font-size:15px;color:var(--sub)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.step{font-size:15px;font-weight:700;margin-bottom:12px}
+.step small{font-weight:500;color:var(--sub);font-size:13px;margin-left:6px}
+
+.slots{display:grid;gap:10px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;background:var(--card);transition:border-color .15s,background .15s}
+.slot .nm{font-size:13px;font-weight:700;color:var(--green)}
+.slot .tm{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.slot .left{font-size:13px;color:var(--sub);white-space:nowrap;text-align:right}
+.slot .left b{display:block;font-size:17px;color:var(--ink)}
+.slot.on{border-color:var(--green);background:var(--green2)}
+.slot:disabled{opacity:.45;cursor:default}
+.slot:disabled .left b{color:var(--red)}
+.slots-loading{font-size:14px;color:var(--sub);padding:8px 0}
+
+label.f{display:block;margin-bottom:16px}
+label.f span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.in{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:17px}
+.in:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:transparent}
+
+.cnt{display:flex;align-items:center;gap:12px}
+.cnt button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:600;line-height:1}
+.cnt button:disabled{opacity:.35;cursor:default}
+.cnt output{min-width:44px;text-align:center;font-size:22px;font-weight:700}
+.cnt .tot{font-size:14px;color:var(--sub);margin-left:auto}
+.cnt .tot b{color:var(--ink)}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}
+
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--sub);margin:4px 0 18px;cursor:pointer}
+.agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--green);flex:none}
+
+.btn{display:block;width:100%;border-radius:14px;padding:16px;font-size:18px;font-weight:700;text-align:center;background:var(--green);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.err{color:var(--red);background:var(--red2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+
+.done{text-align:center;padding:30px 20px}
+.done .mark{width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;line-height:58px;margin:0 auto 14px}
+.done h2{font-size:23px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+.sum{text-align:left;border-top:1px solid var(--line);margin:0 0 16px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.sum div span:first-child{color:var(--sub)}
+.sum div span:last-child{font-weight:600;text-align:right}
+.note{font-size:13px;color:var(--sub);line-height:1.65}
+.tbd{background:#fff2b8;padding:0 4px;border-radius:4px}
+
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="formView">
+    <div class="top">
+      <div class="brand">잇는식당</div>
+      <h1>12월 24일(목) 저녁<br>예약</h1>
+      <p class="lead">두 타임으로 나눠 예약을 받습니다. 타임마다 15명까지 앉을 수 있습니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="step">시간 고르기</div>
+      <div class="slots" id="slots"><div class="slots-loading">남은 자리를 불러오는 중…</div></div>
+    </div>
+
+    <form class="card" id="form" novalidate>
+      <label class="f">
+        <span>이름</span>
+        <input class="in" id="name" autocomplete="name" maxlength="30" placeholder="예약하는 분 이름">
+      </label>
+
+      <div class="f" style="margin-bottom:16px">
+        <span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">동반자 수 <small style="font-weight:500;color:var(--sub)">본인 빼고</small></span>
+        <div class="cnt">
+          <button type="button" id="minus" aria-label="한 명 빼기">−</button>
+          <output id="comp">0</output>
+          <button type="button" id="plus" aria-label="한 명 더하기">+</button>
+          <div class="tot">모두 <b id="party">1</b>명</div>
+        </div>
+        <div class="hint" id="compHint"></div>
+      </div>
+
+      <label class="f">
+        <span>연락처</span>
+        <input class="in" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+      </label>
+
+      <label class="agree">
+        <input type="checkbox" id="agree">
+        <span>예약 확인 연락을 위해 이름과 연락처를 받는 데 동의합니다.</span>
+      </label>
+
+      <div class="err hide" id="err"></div>
+      <button class="btn" id="submit" type="submit" disabled>예약하기</button>
+    </form>
+  </div>
+
+  <div class="card done hide" id="doneView">
+    <div class="mark">✓</div>
+    <h2>예약했습니다</h2>
+    <div class="sum" id="sum"></div>
+    <p class="note">예약을 바꾸거나 취소하려면 정수원(<a href="tel:01023430697" style="color:var(--green);font-weight:600">010-2343-0697</a>)에게 알려 주세요.</p>
+  </div>
+
+  <footer>잇는식당</footer>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb = createClient(
+  'https://hncuvjrghniwihhfpata.supabase.co',
+  'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB'
+);
+
+const SRC = (new URLSearchParams(location.search).get('src') || '').toLowerCase() || null;
+const $ = id => document.getElementById(id);
+let slots = [], picked = null, comp = 0, busy = false;
+
+const hm = t => {                       // '17:00:00' → '오후 5:00'
+  const [h, m] = t.split(':').map(Number);
+  return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(m).padStart(2, '0')}`;
+};
+const range = s => {
+  const a = hm(s.starts), b = hm(s.ends);
+  return a.slice(0, 2) === b.slice(0, 2) ? `${a} – ${b.slice(3)}` : `${a} – ${b}`;
+};
+const seatsOf = id => (slots.find(s => s.id === id) || {}).seats_left ?? 0;
+
+async function loadSlots(){
+  const { data, error } = await sb.from('itneun_reserve_slots')
+    .select('id,label,starts,ends,cap,is_open,seats_left,sort').order('sort');
+  if (error) { $('slots').innerHTML = '<div class="slots-loading">불러오지 못했습니다. 새로고침해 주세요.</div>'; return; }
+  slots = data || [];
+  if (picked && (!slots.find(s => s.id === picked)?.is_open || seatsOf(picked) < 1)) picked = null;
+  renderSlots(); renderCount();
+}
+
+function renderSlots(){
+  $('slots').innerHTML = slots.map(s => {
+    const full = !s.is_open || s.seats_left < 1;
+    return `<button type="button" class="slot${s.id === picked ? ' on' : ''}" data-id="${s.id}" ${full ? 'disabled' : ''}>
+      <div><div class="nm">${s.label}</div><div class="tm">${range(s)}</div></div>
+      <div class="left">${full ? '<b>마감</b>' : `남은 자리<b>${s.seats_left}석</b>`}</div>
+    </button>`;
+  }).join('');
+}
+
+$('slots').addEventListener('click', e => {
+  const b = e.target.closest('.slot');
+  if (!b || b.disabled) return;
+  picked = b.dataset.id;
+  renderSlots(); renderCount(); check();
+});
+
+function maxComp(){ return Math.max(0, Math.min(14, (picked ? seatsOf(picked) : 15) - 1)); }
+function renderCount(){
+  if (comp > maxComp()) comp = maxComp();
+  $('comp').value = comp;
+  $('party').textContent = comp + 1;
+  $('minus').disabled = comp <= 0;
+  $('plus').disabled = comp >= maxComp();
+  $('compHint').textContent = picked && comp >= maxComp() && maxComp() < 14
+    ? `이 타임은 ${seatsOf(picked)}석 남았습니다.` : '';
+}
+$('minus').onclick = () => { comp--; renderCount(); };
+$('plus').onclick  = () => { comp++; renderCount(); };
+
+$('phone').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}`
+    : `${d.slice(0,3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+  check();
+});
+$('name').addEventListener('input', check);
+$('agree').addEventListener('change', check);
+
+function check(){
+  const ok = picked && $('name').value.trim() && /^01\d{8,9}$/.test($('phone').value.replace(/\D/g, '')) && $('agree').checked;
+  $('submit').disabled = !ok || busy;
+}
+function showErr(msg){ $('err').textContent = msg; $('err').classList.toggle('hide', !msg); }
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('submit').disabled) return;
+  busy = true; check(); showErr('');
+  $('submit').textContent = '예약하는 중…';
+
+  const name = $('name').value.trim();
+  const phone = $('phone').value.replace(/\D/g, '');
+  const { data, error } = await sb.rpc('itneun_reserve_create', {
+    p_slot: picked, p_name: name, p_companions: comp, p_phone: phone, p_src: SRC
+  });
+
+  busy = false; $('submit').textContent = '예약하기';
+  if (error || !data) { showErr('예약을 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); check(); return; }
+  if (!data.ok) {
+    const msg = {
+      full: `남은 자리가 ${data.seats_left}석이라 ${comp + 1}명은 예약할 수 없습니다. 인원을 줄이거나 다른 타임을 골라 주세요.`,
+      closed: '이 타임은 예약을 마감했습니다. 다른 타임을 골라 주세요.',
+      dup: `이 연락처로 이미 ${data.slot}에 예약이 있습니다.`,
+      bad_phone: '연락처를 다시 확인해 주세요.',
+      bad_name: '이름을 다시 확인해 주세요.'
+    }[data.error] || '예약을 저장하지 못했습니다. 다시 시도해 주세요.';
+    showErr(msg);
+    await loadSlots(); check();
+    return;
+  }
+
+  const s = slots.find(x => x.id === picked);
+  $('sum').innerHTML = `
+    <div><span>날짜</span><span>12월 24일(목)</span></div>
+    <div><span>시간</span><span>${s.label} · ${range(s)}</span></div>
+    <div><span>인원</span><span>${comp + 1}명${comp ? ` (동반 ${comp}명)` : ''}</span></div>
+    <div><span>이름</span><span>${name.replace(/[<>&]/g, '')}</span></div>
+    <div><span>연락처</span><span>${$('phone').value}</span></div>`;
+  $('formView').classList.add('hide');
+  $('doneView').classList.remove('hide');
+  scrollTo(0, 0);
+});
+
+loadSlots();
+</script>
+</body>
+</html>
