@@ -85,7 +85,8 @@ button{font:inherit;color:inherit;}
 .consent p+p{margin-top:10px;}
 .consent label{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:10px 0;font-size:16.5px;color:var(--ink-dark);cursor:pointer;line-height:1.55;}
 .consent label:first-of-type{margin-top:16px;padding-top:16px;border-top:1.5px dashed rgba(23,79,53,.3);}
-.consent label b{font-family:'Jua';font-weight:400;}
+.consent label b,.consent p b{font-family:'Jua';font-weight:400;}
+.consent p b{font-size:18px;color:var(--ink-dark);}
 .consent input{width:26px;height:26px;accent-color:var(--ink);flex:none;margin-top:0;}
 .intro #btn-start{width:100%;max-width:540px;}
 
@@ -273,9 +274,11 @@ body.printing .print-hide{display:none !important;}
     <h1 class="riso-title">제주 청년 지원사업<br>길 찾기</h1>
     <p class="sub">내게 지금 필요한 지원사업은 무엇일까?<br>상황에 맞는 지원사업을 추천받아요.</p>
     <div class="consent">
-      <p>쓴 글과 답은 추천을 만들기 위해 AI(Anthropic의 Claude)로 보내져 처리됩니다. 이름, 연락처처럼 나를 알아볼 수 있는 내용은 쓰지 마세요.</p>
-      <p>AI가 고른 결과라 틀릴 수 있어요. 지원 조건은 각 기관 공고에서 확인해야 합니다.</p>
-      <label><input type="checkbox" id="c-ai"> <span>위 내용을 확인했고, 제공한 답을 '청년의 제주지역 정착을 위한 생태계 구축' 연구 내용에 쓰는 데 동의합니다.</span></label>
+      <p><b>시작하기 전에 확인해 주세요</b></p>
+      <p>추천을 만들기 위해 출생연도, 사는 곳, 고른 답과 쓴 글을 AI 서비스(미국 Anthropic의 Claude)로 보내요. Anthropic은 받은 내용을 보통 30일 안에 삭제하고, 이용 정책 위반이 의심되면 더 오래 보관할 수 있어요.</p>
+      <p>커먼즈웍스는 답과 쓴 글을 저장하지 않아요. 이용 날짜와 들어온 경로만 남겨요. 이름, 연락처처럼 나를 알아볼 수 있는 내용은 쓰지 마세요.</p>
+      <p>AI가 고른 결과라 틀릴 수 있어요. 지원 조건은 각 기관 공고에서 확인해 주세요.</p>
+      <label><input type="checkbox" id="c-ai"> <span>위 내용을 확인했고, 내 답과 글을 AI로 보내 추천받는 데 동의합니다.</span></label>
     </div>
     <button class="btn" id="btn-start" disabled>시작하기</button>
   </div>
@@ -421,7 +424,6 @@ body.printing .print-hide{display:none !important;}
     </div>
   </div>
 
-  <div class="gapbox print-hide" id="gaps"></div>
 
   <p class="ai-note">AI를 통해 검색한 결과이기 때문에 다시 한번 기관 공고를 통해 확인이 필요합니다. 지원 조건과 신청 방법도 공고에서 꼭 확인해 주세요. 사업 정보는 <span class="data-date-txt"></span> 기준이에요.</p>
 
@@ -517,10 +519,10 @@ const MARRY = '결혼,출산기', SPECIAL = [MARRY, '자립준비청년', '고�
 let S;
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
 function fresh(){
-  return {sid: uuid(), src: (params.get('src') || '').slice(0, 60), research: false, textOk: false,
+  return {sid: uuid(), src: (params.get('src') || '').slice(0, 60), 
     birth: null, age: null, region: null, rel: null, years: null, stages: [], exp: null,
     ans: Object.fromEntries(DIMS.map(d => [d.key, []])), none: {}, texts: ['', '', ''], followup: null,
-    result: null, mode: null, gapText: '', stage: null, saveErr: false, t: {start: new Date().toISOString()}};
+    result: null, mode: null, };
 }
 S = fresh();
 
@@ -546,7 +548,7 @@ document.querySelectorAll('.progress').forEach(p => {
 $('#c-ai').addEventListener('change', e => $('#btn-start').disabled = !e.target.checked);
 $('#btn-start').addEventListener('click', () => {
   if (overLimit()) { go('limit'); return; }
-  S.research = true; S.textOk = true; go('core'); // 동의 문장이 하나뿐이라 연구 활용·쓴 글 활용을 함께 동의한 것으로 본다
+  go('core');
 });
 
 /* ---------- 기본 정보 ---------- */
@@ -751,15 +753,10 @@ function showResult(){
   $('#picks').innerHTML = r.picks.length ? r.picks.map((x, i) => pcard(byId[x.id], x.reason, i + 1)).join('')
     : '<div class="empty">지금 상황에 맞는 사업을 찾지 못했어요.<br>제주청년센터(064-757-9400)에 직접 상담을 요청해 보세요.</div>';
 
-  $('#gaps').innerHTML = `<label for="gap-text">추천을 받아 본 경험이나 제주에 더 필요한 청년 정책 등 하고 싶은 이야기를 자유롭게 적어 주세요.</label>
-    <textarea id="gap-text" maxlength="400">${esc(S.gapText)}</textarea>`;
-  $('#gap-text').addEventListener('input', e => { S.gapText = e.target.value.trim(); saveSoon(); });
-
   renderCal();
   document.querySelectorAll('.data-date-txt').forEach(el => el.textContent = $('#data-date').textContent);
   go('result');
-  S.t.result = new Date().toISOString();
-  save();
+  logVisit();
 }
 function pcard(p, reason, rank){
   if (!p) return '';
@@ -828,32 +825,14 @@ $('#btn-restart').addEventListener('click', () => {
   writeHint(); go('intro');
 });
 
-/* ---------- 저장 (연구 활용에 동의한 경우만) ---------- */
-function payload(){
-  const r = S.result || {};
-  return {v: 'ai1', kind: 'ai', mode: S.mode, data_date: $('#data-date').textContent,
-    age: S.age, region: S.region, rel: S.rel, years: S.years, stages: S.stages, exp: S.exp,
-    ans: S.ans, none: S.none,
-    texts: S.textOk ? S.texts : null, followup: S.textOk ? S.followup : (S.followup ? {q: S.followup.q} : null),
-    text_len: S.texts.map(t => t.trim().length),
-    ai: {summary: S.textOk ? r.summary : null, needs: r.needs, picks: r.picks, gaps: r.gaps, crisis: r.crisis, candidates: r.candidates},
-    gap_text: S.gapText, t: S.t};
+/* ---------- 이용 기록 — 답과 쓴 글은 보내지 않는다. 이용 날짜(DB가 적음)와 들어온 경로(src)만 남긴다 ---------- */
+function logVisit(){
+  if (MOCK) return;
+  fetch(SB_URL + '/rest/v1/rpc/jy_save', {method: 'POST', keepalive: true,
+    headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'},
+    body: JSON.stringify({p_sid: S.sid, p_payload: {v: 'visit1', kind: 'visit'}, p_stage: 'result', p_src: S.src ? 'ai:' + S.src : 'ai'}),
+  }).catch(err => console.warn('이용 기록 실패', err));
 }
-let pending = null, saving = Promise.resolve();
-function save(){
-  if (!S.research || MOCK) return;
-  S.stage = 'result';
-  const body = JSON.stringify({p_sid: S.sid, p_payload: payload(), p_stage: 'result', p_src: S.src ? 'ai:' + S.src : 'ai'});
-  saving = saving.then(async () => {
-    try {
-      const r = await fetch(SB_URL + '/rest/v1/rpc/jy_save', {method: 'POST', keepalive: true,
-        headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}, body});
-      S.saveErr = !r.ok; if (!r.ok) console.warn('저장 실패', r.status, await r.text());
-    } catch (err) { S.saveErr = true; console.warn('저장 실패', err); }
-  });
-}
-function saveSoon(){ if (!S.research || MOCK || !S.stage) return; clearTimeout(pending); pending = setTimeout(() => { pending = null; save(); }, 1200); }
-window.addEventListener('pagehide', () => { if (pending) { clearTimeout(pending); pending = null; save(); } });
 </script>
 </body>
 </html>
