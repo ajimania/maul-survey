@@ -3,7 +3,7 @@
 // 파일명이 _로 시작하면 Vercel이 주소로 노출하지 않는다.
 import PROGRAMS, { DATA_DATE } from './_jeju_programs.js';
 
-export const MODEL = 'claude-sonnet-5-5';
+export const MODEL = 'claude-sonnet-5-6';
 
 export const CELLS = {
   '생계_생존':         ['먹고사는 문제가 풀리는 것', '소득이 있고, 생활비 걱정이 줄어드는 일'],
