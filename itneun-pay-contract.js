@@ -4,6 +4,7 @@ import { won, fmtHM, toMin } from './itneun-pay-calc.js';
 
 export const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 export const JOB_DEFAULT = '홀 서빙, 주방 보조, 매장 정리';
+export const HOURS_DEFAULT = '매주 사업주와 근로자가 협의하여 정한 근무표에 따름';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const kDate = s => s ? `${s.slice(0, 4)}년 ${+s.slice(5, 7)}월 ${+s.slice(8, 10)}일` : '';
@@ -61,18 +62,29 @@ export function contractHTML(t, s = {}) {
   n.push(`<li><b class="t">근로계약기간:</b> ${kDate(t.start)}부터 ${t.end ? kDate(t.end) + '까지' : '(기간의 정함 없음)'}</li>`);
   n.push(`<li><b class="t">근무장소:</b> ${esc(E.store || '')} (${esc(E.addr || '')})</li>`);
   n.push(`<li><b class="t">업무의 내용:</b> ${esc(t.job)}</li>`);
-  n.push(`<li><b class="t">근로일 및 근로일별 근로시간</b>
-    <table><tr><th>요일</th><th>시업</th><th>종업</th><th>휴게시간</th><th>근로시간</th></tr>
-      ${t.schedule.map((r, i) => r.on
-        ? `<tr><th>${DAYS[i]}</th><td>${esc(r.start)}</td><td>${esc(r.end)}</td><td>${r.brk ? fmtHM(+r.brk) : '없음'}</td><td>${fmtHM(dayMin(r))}</td></tr>`
-        : `<tr><th>${DAYS[i]}</th><td class="off" colspan="4">근무 없음</td></tr>`).join('')}
-    </table>
+  // 요일별 표로 정한 계약서(예전 방식)는 표로, 글로 정한 계약서는 문장으로 보여 준다
+  if (Array.isArray(t.schedule)) {
+    n.push(`<li><b class="t">근로일 및 근로일별 근로시간</b>
+      <table><tr><th>요일</th><th>시업</th><th>종업</th><th>휴게시간</th><th>근로시간</th></tr>
+        ${t.schedule.map((r, i) => r.on
+          ? `<tr><th>${DAYS[i]}</th><td>${esc(r.start)}</td><td>${esc(r.end)}</td><td>${r.brk ? fmtHM(+r.brk) : '없음'}</td><td>${fmtHM(dayMin(r))}</td></tr>`
+          : `<tr><th>${DAYS[i]}</th><td class="off" colspan="4">근무 없음</td></tr>`).join('')}
+      </table>
+      <ul>
+        <li>1주 소정근로시간: ${fmtHM(wk)}</li>
+        <li>주휴일: 매주 ${esc(t.holiday_dow)}요일</li>
+        <li>1일 근로시간이 4시간인 날에는 근로자가 요청하면 휴게시간 없이 근무를 마칠 수 있음</li>
+        <li>근로일과 근로시간을 바꿀 때에는 사업주와 근로자가 미리 합의함</li>
+      </ul></li>`);
+  } else {
+    n.push(`<li><b class="t">근로일 및 근로시간:</b> ${esc(t.hours_text || HOURS_DEFAULT)}
     <ul>
-      <li>1주 소정근로시간: ${fmtHM(wk)}</li>
-      <li>주휴일: 매주 ${esc(t.holiday_dow)}요일</li>
+      <li>휴게시간: 근로시간이 4시간이면 30분 이상, 8시간이면 1시간 이상을 근로시간 도중에 줌</li>
       <li>1일 근로시간이 4시간인 날에는 근로자가 요청하면 휴게시간 없이 근무를 마칠 수 있음</li>
+      <li>주휴일: 매주 ${esc(t.holiday_dow)}요일</li>
       <li>근로일과 근로시간을 바꿀 때에는 사업주와 근로자가 미리 합의함</li>
     </ul></li>`);
+  }
   n.push(`<li><b class="t">임금</b><ul>
       <li>시간급: ${won(t.wage)}</li>
       <li>상여금: ${esc(t.bonus || '없음')}</li>
