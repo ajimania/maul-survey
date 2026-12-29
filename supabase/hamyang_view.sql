@@ -35,3 +35,17 @@ with (security_invoker = off) as
    group by 1, 2;
 
 grant select on public.hamyang_view_stats to anon, authenticated;
+
+-- 날짜별 집계 (2026-12-30 추가) — 한국 날짜 기준, src=test 시험 기록은 뺀다.
+-- 역시 개별 기록은 공개하지 않고 숫자만.
+create or replace view public.hamyang_view_daily
+with (security_invoker = off) as
+  select page,
+         (created_at at time zone 'Asia/Seoul')::date as day,
+         count(*)            as views,
+         count(distinct sid) as visitors
+    from public.hamyang_view
+   where coalesce(btrim(src), '') <> 'test'
+   group by 1, 2;
+
+grant select on public.hamyang_view_daily to anon, authenticated;
