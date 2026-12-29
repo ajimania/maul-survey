@@ -1,6 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import * as C from './itneun-pay-calc.js';
 import * as K from './itneun-pay-contract.js';
+import { taxWorkbook } from './itneun-pay-xlsx.js';
 document.head.insertAdjacentHTML('beforeend', `<style>${K.CONTRACT_CSS}</style>`);
 
 const sb = createClient('https://hncuvjrghniwihhfpata.supabase.co', 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB');
@@ -137,6 +138,22 @@ $('csvBtn').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `잇는식당_급여_${S.month}${five ? '' : ''}.csv`; a.click();
+};
+
+// 세무사 제출용: 근무한 달의 사람별 요약·근로일 달력·날짜별 기록을 엑셀 한 파일로 내려받는다
+$('taxBtn').onclick = () => {
+  const rows = calcAll();
+  if (!rows.some(x => x.r.totals.days || x.r.totals.leaveMin)) return toast('이 달에는 내려받을 기록이 없습니다.');
+  const open = rows.flatMap(x => x.r.warn.filter(k => k.type === 'open'));
+  if (open.length && !confirm(`퇴근 시간이 비어 있는 기록이 ${open.length}건 있습니다. 이 기록은 계산에서 빠집니다.\n그대로 내려받을까요?`)) return;
+  const day = String(Math.min(+S.employer.pay_day || 5, 28)).padStart(2, '0');
+  const bytes = taxWorkbook({ rows, employer: S.employer, month: S.month, payDate: `${C.shiftMonth(S.month, 1)}-${day}`,
+    five: S.data.config.five_plus, WD: C.WD, dow: C.dow });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = `잇는식당_세무사제출_${S.month}.xlsx`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (!isClosed()) toast('아직 마감하지 않은 달입니다. 기록이 바뀌면 다시 내려받으세요.');
 };
 
 /* ── 사람별 상세 ── */
