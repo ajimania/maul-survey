@@ -86,6 +86,11 @@ summary{font-size:13px;color:var(--green);font-weight:600;cursor:pointer}
 .tag.open{background:#fbeed9;color:var(--amber)}
 .tag.hol{background:var(--red2);color:var(--red)}
 .tag.leave{background:var(--green2);color:var(--green)}
+.tag.plan{background:#e6ebf3;color:#3d5a80}
+.log .t .tag{display:inline-block;font-size:11px}
+.log.plan .p{color:var(--sub);font-weight:500}
+.plan-sum{background:#eef2f7;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;color:#3d5a80}
+.plan-sum b{font-size:15px}
 .empty{text-align:center;color:var(--sub);font-size:14px;padding:24px 0}
 
 /* 입력창 */
@@ -184,7 +189,7 @@ const REASON = {
   pin: '비밀번호가 맞지 않아요.', locked: '여러 번 틀려서 10분 동안 잠겼어요.',
   closed: '마감된 달이라 고칠 수 없어요. 고칠 게 있으면 사장님께 말하세요.',
   exists: '오늘 출근 기록이 이미 있어요.', no_open: '퇴근할 출근 기록이 없어요.',
-  future: '오늘 이후 날짜는 적을 수 없어요.', input: '시간을 다시 확인하세요.'
+  far: '석 달 안쪽 날짜까지만 미리 적을 수 있어요.', input: '시간을 다시 확인하세요.'
 };
 async function rpc(fn, args) {
   const { data, error } = await sb.rpc(fn, args);
@@ -253,24 +258,30 @@ async function refresh() { await loadMonth(); }
 /* ── 그리기 ── */
 function render() {
   const { worker, config, logs, skips } = S.data;
-  const r = C.monthCalc({ worker, logs, skips, config, month: S.month, today: S.today });
+  const thisMonth = S.today.slice(0, 7);
+  const all = C.monthCalc({ worker, logs, skips, config, month: S.month, today: S.today });
+  const done = C.monthCalc({ worker, logs: logs.filter(l => l.date <= S.today), skips, config, month: S.month, today: S.today });
+  const ahead = S.month > thisMonth; // 다음 달 이후: 전부 예정
+  const r = ahead ? all : done;
+  const plans = logs.filter(l => l.kind === 'work' && l.date > S.today && l.date.slice(0, 7) === S.month);
   S.calc = r;
   renderToday();
   const closed = (config.closed_months || []).includes(S.month);
   const [y, mo] = S.month.split('-');
   $('mTitle').textContent = `${y}년 ${+mo}월`;
-  $('nextM').disabled = S.month >= S.today.slice(0, 7);
+  $('nextM').disabled = S.month >= C.shiftMonth(thisMonth, 3);
   $('nextM').style.opacity = $('nextM').disabled ? .3 : 1;
   const T = r.totals;
   const extra = T.ot + T.night + T.hol;
   const pendingWeeks = r.weeks.filter(w => w.inThis && w.pending);
-  const warns = r.warn.filter(w => w.type !== 'wage');
+  const warns = all.warn.filter(w => w.type !== 'wage');
   $('mBody').innerHTML = `
     ${closed ? '<div class="banner">사장님이 이 달 월급을 마감했어요. 아래 금액이 확정 금액이에요.</div>' : ''}
     ${warns.length ? `<div class="warn">${warns.map(w => `${+w.date.slice(8)}일: ${esc(w.text)}`).join('<br>')}</div>` : ''}
-    <div class="muted">${closed ? '이번 달 받을 돈' : '지금까지 기록으로 계산한 월급'}</div>
+    <div class="muted">${closed ? '이번 달 받을 돈' : ahead ? '미리 적은 근무로 계산한 예상 월급' : '지금까지 기록으로 계산한 월급'}</div>
     <div class="pay-big">${C.won(r.net)}</div>
-    <div class="pay-sub">${T.days}일 · ${C.fmtHM(T.workMin)} 일함 · 시급 ${C.won(r.wage)}</div>
+    <div class="pay-sub">${T.days}일 · ${C.fmtHM(T.workMin)} ${ahead ? '일할 예정' : '일함'} · 시급 ${C.won(r.wage)}</div>
+    ${!ahead && plans.length ? `<div class="plan-sum">미리 적은 근무 ${plans.length}일까지 하면 <b>${C.won(all.net)}</b></div>` : ''}
     <div class="rows">
       <div><span>기본급</span><span>${C.won(T.base)}</span></div>
       <div><span>주휴수당</span><span>${C.won(T.juhyu)}</span></div>
@@ -292,15 +303,17 @@ function render() {
     </details>
     <p class="note">${closed ? '' : '사장님이 기록을 확인하고 마감하면 금액이 확정돼요. '}최저임금 ${y}년 시급 ${C.won(C.legalMin(S.month + '-01'))}.</p>`;
 
-  const rows = r.days.filter(d => d.log || d.leave).reverse();
+  const rows = all.days.filter(d => d.log || d.leave).reverse();
   $('logList').innerHTML = rows.length ? rows.map(d => {
-    const w = C.dow(d.date), sh = d.sh;
+    const w = C.dow(d.date), sh = d.sh, plan = d.date > S.today;
     let t, sub;
-    if (d.log && sh?.open) { t = `${d.log.start} ~ 일하는 중`; sub = '퇴근을 아직 안 찍었어요'; }
+    if (d.log && sh?.open && plan) { t = `${d.log.start} ~`; sub = '퇴근 시간을 아직 안 적었어요'; }
+    else if (d.log && sh?.open) { t = `${d.log.start} ~ 일하는 중`; sub = '퇴근을 아직 안 찍었어요'; }
     else if (d.log) { t = `${d.log.start} ~ ${d.log.end}`; sub = `휴게 ${d.log.break}분 · ${C.fmtHM(sh.work)}`; }
     else { t = '유급휴가·휴일'; sub = C.fmtHM(d.leave.leave); }
-    const tags = (sh?.open ? '<span class="tag open">일하는 중</span>' : '') + (d.holiday && r.five ? `<span class="tag hol">${esc(d.holiday)}</span>` : '') + (d.leave && d.log ? '<span class="tag leave">유급휴가</span>' : '');
-    return `<button class="log" data-date="${d.date}" ${d.log ? '' : 'disabled'}>
+    const tags = (plan ? '<span class="tag plan">예정</span>' : d.log?.source === 'plan' ? '<span class="tag plan">미리 적음</span>' : '')
+      + (sh?.open && !plan ? '<span class="tag open">일하는 중</span>' : '') + (d.holiday && r.five ? `<span class="tag hol">${esc(d.holiday)}</span>` : '') + (d.leave && d.log ? '<span class="tag leave">유급휴가</span>' : '');
+    return `<button class="log${plan ? ' plan' : ''}" data-date="${d.date}" ${d.log ? '' : 'disabled'}>
       <div class="d ${w === 0 ? 'sun' : ''}"><b>${+d.date.slice(8)}</b><span>${C.WD[w]}</span></div>
       <div class="t"><b>${t}</b>${tags}<span>${sub}${d.log?.memo ? ' · ' + esc(d.log.memo) : ''}</span></div>
       <div class="p">${sh?.open ? '' : C.won(d.pay)}</div></button>`;
@@ -314,8 +327,9 @@ function renderToday() {
   const t = S.today, w = C.dow(t);
   const logs = S.data.logs;
   const yest = C.addDays(t, -1);
-  const open = logs.find(l => l.kind === 'work' && !l.end && (l.date === t || l.date === yest));
-  const done = logs.find(l => l.kind === 'work' && l.date === t && l.end);
+  const plan = logs.find(l => l.kind === 'work' && l.date === t && l.source === 'plan');
+  const open = logs.find(l => l.kind === 'work' && !l.end && l.source !== 'plan' && (l.date === t || l.date === yest));
+  const done = logs.find(l => l.kind === 'work' && l.date === t && l.end && l.source !== 'plan');
   const head = `<div class="today-date">오늘 · ${+t.slice(5, 7)}월 ${+t.slice(8)}일 ${C.WD[w]}요일</div>`;
   let html;
   if (open) {
@@ -323,6 +337,11 @@ function renderToday() {
       <div class="state"><div><span>출근</span><b>${open.date === t ? '' : '어제 '}${open.start}</b></div><div><span>지금까지</span><b id="elapsed"></b></div></div>
       <button class="btn btn-out" id="clockOut">퇴근하기</button>
       <button class="link" data-edit="${open.date}">출근 시간 고치기</button>`;
+  } else if (plan && !open) {
+    html = `${head}<div class="big">출근 전</div>
+      <div class="state"><div><span>미리 적은 예정</span><b>${plan.start} ~ ${plan.end || ''}</b></div></div>
+      <button class="btn btn-in" id="clockIn">출근하기</button>
+      <button class="link" data-edit="${t}">예정 시간 고치기</button>`;
   } else if (done) {
     const sh = C.shift(done);
     html = `${head}<div class="big">오늘 수고했어요</div>
@@ -360,14 +379,14 @@ $('todayCard').onclick = async e => {
   else if (b.dataset.edit) openSheet(b.dataset.edit);
 };
 $('logList').onclick = e => { const b = e.target.closest('.log'); if (b && !b.disabled) openSheet(b.dataset.date); };
-$('addLog').onclick = () => openSheet(null);
+$('addLog').onclick = () => openSheet(null, false, S.month > S.today.slice(0, 7) ? S.month + '-01' : null);
 $('prevM').onclick = () => { S.month = C.shiftMonth(S.month, -1); $('mBody').innerHTML = '<div class="loading">불러오는 중…</div>'; refresh(); };
 $('nextM').onclick = () => { S.month = C.shiftMonth(S.month, 1); $('mBody').innerHTML = '<div class="loading">불러오는 중…</div>'; refresh(); };
 
 /* ── 기록 입력창 ── */
-function openSheet(date, afterOut) {
+function openSheet(date, afterOut, dflt) {
   const log = date ? S.data.logs.find(l => l.kind === 'work' && l.date === date) : null;
-  const d = date || S.today;
+  const d = date || dflt || S.today;
   const closed = (S.data.config.closed_months || []).includes(d.slice(0, 7));
   const brkOpts = [0, 10, 15, 20, 30, 40, 45, 60, 90, 120];
   const curBrk = log ? +log.break : 30;
@@ -376,8 +395,9 @@ function openSheet(date, afterOut) {
   bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet">
     <h3>${afterOut ? '쉰 시간을 확인하세요' : log ? '기록 고치기' : '기록 추가'}</h3>
+    <p class="muted" id="fPlan" style="margin:-4px 0 10px"></p>
     ${closed ? '<div class="banner">마감된 달이라 고칠 수 없어요. 고칠 게 있으면 사장님께 말하세요.</div>' : ''}
-    <div class="field"><label>날짜</label><input type="date" id="fDate" value="${d}" max="${S.today}" ${log ? 'disabled' : ''}></div>
+    <div class="field"><label>날짜</label><input type="date" id="fDate" value="${d}" max="${C.addDays(S.today, 92)}" ${log ? 'disabled' : ''}></div>
     <div class="two">
       <div class="field"><label>출근</label><input type="time" id="fStart" value="${log?.start || ''}"></div>
       <div class="field"><label>퇴근</label><input type="time" id="fEnd" value="${log?.end || ''}"></div>
@@ -394,8 +414,9 @@ function openSheet(date, afterOut) {
   const v = id => bg.querySelector('#' + id);
   const upd = () => {
     const s = v('fStart').value, e = v('fEnd').value;
+    v('fPlan').textContent = v('fDate').value > S.today ? '오늘 이후 날짜라 예정으로 적어 둬요. 그날 출근하기를 누르면 실제 출근 시간으로 바뀌어요.' : '';
     if (!s) { v('fCalc').innerHTML = '출근 시간을 적으세요.'; return; }
-    if (!e) { v('fCalc').innerHTML = '퇴근 시간이 비어 있으면 일하는 중으로 저장돼요.'; return; }
+    if (!e) { v('fCalc').innerHTML = v('fDate').value > S.today ? '퇴근 시간은 비워 둬도 돼요.' : '퇴근 시간이 비어 있으면 일하는 중으로 저장돼요.'; return; }
     const sh = C.shift({ start: s, end: e, break: +v('fBreak').value });
     const w = C.effWage(S.data.worker.wage, v('fDate').value);
     v('fCalc').innerHTML = `일한 시간 <b>${C.fmtHM(sh.work)}</b> · 기본급 ${C.won(sh.work * w / 60)}${sh.e > 1440 ? '<br>자정을 넘긴 근무로 계산해요.' : ''}
@@ -414,7 +435,7 @@ function openSheet(date, afterOut) {
     try {
       const res = await rpc('ip_log_save', { p_id: me.id, p_pin: me.pin, p_date: dd, p_start: s, p_end: e || null, p_break: +v('fBreak').value, p_memo: v('fMemo').value.trim() });
       if (!res.ok) { toast(REASON[res.reason] || '다시 시도하세요.'); v('fSave').disabled = false; return; }
-      close(); S.month = dd.slice(0, 7); await refresh(); toast('저장했어요.');
+      close(); S.month = dd.slice(0, 7); await refresh(); toast(dd > S.today ? '예정으로 적어 뒀어요.' : '저장했어요.');
     } catch (err) { toast(err.message); v('fSave').disabled = false; }
   };
   if (log) v('fDel').onclick = async () => {

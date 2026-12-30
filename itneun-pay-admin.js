@@ -64,7 +64,8 @@ $('tabs').onclick = e => {
 function calcAll() {
   const { workers, logs, skips, config } = S.data;
   return workers.map(w => {
-    const r = C.monthCalc({ worker: w, logs: logs.filter(l => l.worker_id === w.id),
+    // 알바생이 오늘 이후로 미리 적은 예정 근무는 그날이 지나야 계산에 넣는다
+    const r = C.monthCalc({ worker: w, logs: logs.filter(l => l.worker_id === w.id && l.date <= S.today),
       skips: skips.filter(s => s.worker_id === w.id).map(s => s.week_start), config, month: S.month, today: S.today });
     return { w, r };
   }).filter(x => x.w.active || x.r.totals.days || x.r.totals.leaveMin);
@@ -111,6 +112,7 @@ function renderPay() {
           <td>${C.won(sum('leave'))}</td><td>${C.won(sum(x => x.r.gross))}</td><td>${C.won(sum(x => x.r.deductTotal))}</td><td>${C.won(sum(x => x.r.net))}</td></tr>
       </table>
     </div>
+    ${(() => { const n = S.data.logs.filter(l => l.kind === 'work' && l.date > S.today).length; return n ? `<p class="muted">알바생이 미리 적은 예정 근무 ${n}건은 그날이 지나야 계산에 들어갑니다.</p>` : ''; })()}
     <p class="muted">이름을 누르면 날짜별 기록을 보고 고칠 수 있고, 임금명세서를 뽑을 수 있습니다. ${five ? '상시 5인 이상 사업장으로 계산합니다(가산수당 포함).' : '상시 5인 미만 사업장으로 계산합니다(연장·야간·휴일 가산수당 없음). 설정 탭에서 바꿉니다.'}</p>`;
   $('payBody').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
 }
@@ -133,7 +135,7 @@ $('csvBtn').onclick = () => {
   lines.push([], ['날짜별 기록'], ['이름', '날짜', '요일', '출근', '퇴근', '휴게(분)', '근로시간', '유급휴가(시간)', '그날 금액', '메모', '기록 방법']);
   for (const { w, r } of rows) for (const d of r.days) if (d.log || d.leave)
     lines.push([w.name, d.date, C.WD[C.dow(d.date)], d.log?.start || '', d.log?.end || '', d.log?.break ?? '', d.sh && !d.sh.open ? h(d.sh.work) : '',
-      d.leave ? h(d.leave.leave) : '', Math.round(d.pay), d.log?.memo || '', { button: '버튼', manual: '직접 입력', admin: '관리자' }[d.log?.source] || '']);
+      d.leave ? h(d.leave.leave) : '', Math.round(d.pay), d.log?.memo || '', { button: '버튼', manual: '직접 입력', admin: '관리자', plan: '미리 적음' }[d.log?.source] || '']);
   const csv = '﻿' + lines.map(l => l.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -188,7 +190,7 @@ function openDetail(id) {
           <td>${d.sh && !d.sh.open ? C.fmtHM(d.sh.work) : '-'}</td>
           ${r.five ? `<td>${d.otMin ? C.fmtHM(d.otMin) : ''}</td><td>${d.nightMin ? C.fmtHM(d.nightMin) : ''}</td>` : ''}
           <td>${C.won(d.pay - (d.leavePay || 0))}</td>
-          <td class="l">${esc(d.log.memo || '')} <span class="src">${{ button: '버튼', manual: '직접 입력', admin: '관리자' }[d.log.source] || ''}</span></td>
+          <td class="l">${esc(d.log.memo || '')} <span class="src">${{ button: '버튼', manual: '직접 입력', admin: '관리자', plan: '미리 적음' }[d.log.source] || ''}</span></td>
           <td><button class="btn sm" data-edit="${d.date}">고치기</button></td></tr>` : ''}
         ${d.leave ? `<tr><td>${md(d.date)} ${C.WD[C.dow(d.date)]}</td><td colspan="${r.five ? 5 : 3}" class="l">유급휴가·휴일 ${C.fmtHM(d.leave.leave)} ${esc(d.leave.memo || '')}</td>
           <td>${C.won(d.leavePay)}</td><td></td><td><button class="btn sm warn" data-delleave="${d.date}">지우기</button></td></tr>` : ''}`).join('') || '<tr><td colspan="9" class="l muted">기록이 없습니다.</td></tr>'}

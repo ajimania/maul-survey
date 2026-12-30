@@ -54,7 +54,7 @@ create table if not exists public.itneun_pay_logs (
   break_min   int not null default 0 check (break_min between 0 and 600),
   leave_min   int not null default 0 check (leave_min between 0 and 1440),
   memo        text,
-  source      text not null default 'manual', -- button / manual / admin
+  source      text not null default 'manual', -- button / manual / admin / plan(오늘 이후로 미리 적은 예정)
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   unique (worker_id, work_date, kind)
@@ -171,6 +171,13 @@ begin
   if p_action = 'in' then
     if public.ip__closed(d) then return jsonb_build_object('ok', false, 'reason', 'closed'); end if;
     select * into l from public.itneun_pay_logs where worker_id = v and work_date = d and kind = 'work';
+    if found and l.source = 'plan' then
+      -- 미리 적어 둔 예정 근무: 실제 출근 시각으로 바꾸고 퇴근은 비운다
+      update public.itneun_pay_logs
+         set start_time = tm, end_time = null, source = 'button', updated_at = now()
+       where id = l.id returning * into l;
+      return jsonb_build_object('ok', true, 'log', public.ip__log_json(l));
+    end if;
     if found then return jsonb_build_object('ok', false, 'reason', 'exists'); end if;
     insert into public.itneun_pay_logs (worker_id, work_date, start_time, source)
     values (v, d, tm, 'button') returning * into l;
@@ -178,7 +185,7 @@ begin
   elsif p_action = 'out' then
     -- 아직 퇴근 안 찍은 오늘 또는 어제 기록 (밤샘 근무)
     select * into l from public.itneun_pay_logs
-     where worker_id = v and kind = 'work' and end_time is null and work_date between d - 1 and d
+     where worker_id = v and kind = 'work' and end_time is null and source <> 'plan' and work_date between d - 1 and d
      order by work_date desc limit 1;
     if not found then return jsonb_build_object('ok', false, 'reason', 'no_open'); end if;
     if public.ip__closed(l.work_date) then return jsonb_build_object('ok', false, 'reason', 'closed'); end if;
@@ -199,17 +206,19 @@ begin
   begin v := public.ip__auth(p_id, p_pin);
   exception when others then return jsonb_build_object('ok', false, 'reason', 'locked'); end;
   if v is null then return jsonb_build_object('ok', false, 'reason', 'pin'); end if;
-  if p_date > public.ip__today() then return jsonb_build_object('ok', false, 'reason', 'future'); end if;
+  -- 오늘 이후 날짜는 '예정'(source 'plan')으로 미리 적어 둘 수 있다. 92일 뒤까지.
+  if p_date > public.ip__today() + 92 then return jsonb_build_object('ok', false, 'reason', 'far'); end if;
   if public.ip__closed(p_date) then return jsonb_build_object('ok', false, 'reason', 'closed'); end if;
   if p_start is null or p_start !~ '^\d{2}:\d{2}$' or (p_end is not null and p_end !~ '^\d{2}:\d{2}$') then
     return jsonb_build_object('ok', false, 'reason', 'input');
   end if;
   insert into public.itneun_pay_logs as x (worker_id, work_date, kind, start_time, end_time, break_min, memo, source)
-  values (v, p_date, 'work', p_start::time, nullif(p_end, '')::time, coalesce(p_break, 0), nullif(p_memo, ''), 'manual')
+  values (v, p_date, 'work', p_start::time, nullif(p_end, '')::time, coalesce(p_break, 0), nullif(p_memo, ''),
+          case when p_date > public.ip__today() then 'plan' else 'manual' end)
   on conflict (worker_id, work_date, kind) do update
      set start_time = excluded.start_time, end_time = excluded.end_time,
          break_min = excluded.break_min, memo = excluded.memo,
-         source = 'manual', updated_at = now()
+         source = excluded.source, updated_at = now()
   returning * into l;
   return jsonb_build_object('ok', true, 'log', public.ip__log_json(l));
 end $$;
