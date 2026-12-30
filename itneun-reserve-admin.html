@@ -39,6 +39,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .row .w b small{font-weight:500;color:var(--sub);font-size:13px;margin-left:4px}
 .row .w a{display:block;font-size:14px;color:var(--ink);text-decoration:none}
 .row .w span{font-size:12px;color:var(--sub)}
+.row .w .q{display:block;margin-top:5px;font-size:13.5px;line-height:1.55;color:var(--ink)}
 .row .x{font-size:13px;color:var(--red);border:1px solid var(--red2);border-radius:10px;padding:6px 10px;flex:none}
 .row.cx{opacity:.45}
 .row.cx b{text-decoration:line-through}
@@ -106,7 +107,7 @@ function render(d){
       ${rows.length ? rows.map(r => `<div class="row${r.status === 'canceled' ? ' cx' : ''}">
         <div class="p">${1 + r.companions}</div>
         <div class="w"><b>${esc(r.name)}${r.companions ? `<small>외 ${r.companions}명</small>` : ''}</b>
-          <a href="tel:${r.phone}">${tel(r.phone)}</a><span>${when(r.created_at)} 예약${r.status === 'canceled' ? ' · 취소됨' : ''}</span></div>
+          <a href="tel:${r.phone}">${tel(r.phone)}</a><span>${when(r.created_at)} 예약${r.status === 'canceled' ? ' · 취소됨' : ''}</span>${r.note ? `<span class="q">질문: ${esc(r.note)}</span>` : ''}</div>
         <button class="x" data-act="${r.status === 'canceled' ? 'restore' : 'cancel'}" data-id="${r.id}" data-name="${esc(r.name)}">${r.status === 'canceled' ? '되돌리기' : '취소'}</button>
       </div>`).join('') : '<div class="empty">아직 예약이 없습니다.</div>'}
     </div>`;

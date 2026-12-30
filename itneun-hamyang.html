@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>잇는식당과 함양 — 다섯 가지 질문</title>
+<meta name="claude:search" content="잇는식당에서 식사를 했거나 양파잼을 먹어 본 사람에게 묻는 다섯 문항 설문 페이지입니다. 사진 타일을 눌러 답하고 한 화면씩 넘어가며, 마지막 화면에서 지금까지의 응답 수와 재료를 기른 생산자 카드를 봅니다. 이름과 연락처는 받지 않습니다. 크림색 종이 바탕에 짙은 갈색 글씨를 쓴 모바일 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--paper:#FAF5EA;--card:#FFFDF7;--line:#DBD2C0;--line-soft:#E8E1D2;--ink:#4A3D2E;--ink-soft:#6E6152;--muted:#857A6A;--green:#5C6B3F;--green-soft:#EDF0E4;--gold:#D9A63C;--brick:#BE4A2F}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+img{height:auto}
+
+.app{height:100%;height:100dvh;max-width:440px;margin:0 auto;display:flex;flex-direction:column}
+.top{flex:none;padding:14px 22px 0}
+.bar{height:2px;background:var(--line-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .25s ease}
+.toprow{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:13px;color:var(--muted)}
+.navback{background:none;border:0;padding:12px 12px 12px 0;color:var(--muted);font-size:13px}
+.navback[hidden]{display:block!important;visibility:hidden}
+.deck{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:10px 22px 30px;display:none;flex-direction:column}
+.screen.on{display:flex;animation:in .28s ease both}
+.screen.on.rev{animation-name:inrev}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes inrev{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+
+.eyebrow{margin:0 0 10px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+.step{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.04em}
+h1,h2{margin:0 0 14px;font-weight:800;line-height:1.38;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:29px}
+h2{font-size:25px}
+h1 em,h2 em{font-style:normal;color:var(--brick)}
+h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
+.lead{margin:0 0 12px;font-weight:700}
+.body p,p.t{margin:0 0 12px;font-size:14.5px;color:var(--ink-soft)}
+.how{margin:0 0 16px;font-size:13.5px;color:var(--muted)}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;margin:0 0 20px;background:var(--line-soft)}
+.photo.wide{aspect-ratio:16/9;margin-bottom:16px}
+.cta{flex:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:55px;margin-top:22px;padding:10px 16px;border:0;border-radius:3px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;text-decoration:none;text-align:center;transition:opacity .15s}
+.cta[disabled]{background:#CFC7BA;cursor:default}
+.cta.ghost{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.push{flex:1;min-height:8px}
+.msg{margin:10px 0 0;min-height:1.6em;font-size:13.5px;font-weight:600;color:var(--brick);text-align:center}
+
+/* 사진 타일 */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.tile{position:relative;display:block;width:100%;padding:0;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;overflow:hidden;transition:transform .12s ease,border-color .12s,box-shadow .12s}
+.tile:active{transform:scale(.97)}
+.tile img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--line-soft);transition:filter .15s}
+.tile span{display:block;padding:10px 12px 11px;font-size:14.5px;font-weight:700;line-height:1.45}
+.tile::after{content:"";position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;background:rgba(255,253,247,.9) center/14px 14px no-repeat;border:1.5px solid rgba(74,61,46,.35)}
+.tile[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tile[aria-pressed="true"]::after{background-color:var(--ink);border-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");animation:pop .22s ease}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tile.plain{grid-column:1/-1;border-style:dashed;border-color:var(--line);background:transparent}
+.tile.plain span{padding:15px 46px 15px 16px;font-weight:600;color:var(--ink-soft)}
+.tile.plain::after{top:50%;margin-top:-13px}
+.tiles.three{grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles.three .tile span{padding:8px 9px 9px;font-size:13.5px}
+.tiles.three .tile::after{top:6px;right:6px;width:22px;height:22px;background-size:12px 12px}
+.tiles.three .tile.plain{grid-column:auto;display:flex;align-items:center}
+.tiles.three .tile.plain span{padding:30px 10px 10px}
+.tiles.three .tile.plain::after{top:6px;margin-top:0}
+/* 다음 버튼은 화면 아래에 붙어 있다 */
+.cta.stick{position:sticky;bottom:14px;box-shadow:0 0 0 14px var(--paper),0 40px 0 14px var(--paper),0 -22px 18px 0 var(--paper)}
+
+/* 글 선택지 */
+.opts{list-style:none;margin:0;padding:0}
+.opts li{margin:0 0 9px}
+.opt{position:relative;display:block;width:100%;min-height:56px;padding:15px 16px 15px 52px;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;font-size:15.5px;font-weight:600;line-height:1.5;transition:transform .12s ease,border-color .12s,box-shadow .12s}
+.opt:active{transform:scale(.985)}
+.opt::before{content:"";position:absolute;left:16px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);background:#fff center/13px 13px no-repeat}
+.opts.multi .opt::before{border-radius:3px}
+.opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt[aria-pressed="true"]::before{background-color:var(--ink);border-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");animation:pop .22s ease}
+.opt.none{background:transparent;border-style:dashed;border-color:var(--line);color:var(--ink-soft)}
+
+/* 마지막 화면 */
+.tally{margin:4px 0 0;padding:18px 18px 16px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px}
+.tally p{margin:0;font-size:15px;line-height:1.7;color:var(--ink)}
+.tally b{font-weight:800;color:var(--brick)}
+.meter{height:8px;margin:14px 0 6px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--brick);border-radius:999px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.tally small{display:block;font-size:12.5px;color:var(--muted)}
+.hint{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.cards{display:grid;gap:10px}
+.pcard{display:block;width:100%;padding:0;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;overflow:hidden;perspective:900px}
+.pcard .in{display:block;transition:transform .17s ease-in}
+.pcard.turn .in{transform:rotateY(90deg)}
+.pcard .face{display:flex;align-items:center;gap:14px;min-height:112px}
+.pcard .back{display:none;padding:16px 18px;background:var(--ink);color:#fff}
+.pcard.flipped .front{display:none}
+.pcard.flipped .back{display:flex}
+.pcard img{flex:none;width:112px;height:112px!important;object-fit:cover;background:var(--line-soft)}
+.pcard .who{padding:10px 14px 10px 0;min-width:0}
+.pcard .who small{display:block;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.02em}
+.pcard .who strong{display:block;margin-top:2px;font-size:16.5px;font-weight:800;line-height:1.4}
+.pcard .who i{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-style:normal;font-size:12.5px;color:var(--muted)}
+.pcard .who i svg{width:12px;height:12px}
+.pcard .back p{margin:0;font-size:14.5px;line-height:1.7}
+.pcard .back p b{display:block;margin-bottom:4px;color:#F3D48A;font-size:13px;font-weight:700}
+.supper{display:block;flex:none;margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden;text-decoration:none;box-shadow:0 6px 22px rgba(74,61,46,.10)}
+.supper img{display:block;width:100%;aspect-ratio:900/1125;object-fit:cover;background:#0A0AC8}
+.supper .sbody{display:block;padding:18px 18px 20px}
+.supper .pick{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:var(--brick);color:#fff;font-size:12.5px;font-weight:700;line-height:1.5}
+.supper small{display:block;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.04em}
+.supper b{display:block;margin-top:4px;font-size:22px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+.supper .when{display:block;margin-top:10px;font-size:14.5px;line-height:1.7;color:var(--ink-soft)}
+.supper .cta{margin-top:16px}
+.again{display:block;margin:18px auto 0;padding:10px 6px;background:none;border:0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="app">
+<header class="top">
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <div class="toprow">
+    <button type="button" class="navback" id="back" hidden>이전</button>
+    <span id="count" aria-live="polite"></span>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+<!-- 표지 -->
+<section class="screen" id="s-cover" aria-label="표지">
+  <p class="eyebrow">잇는식당 × 경남 함양</p>
+  <h1>잇는식당을 맛본 분께<br><em>다섯 가지를 묻습니다</em></h1>
+  <img class="photo" src="itneun-img/cover.jpg" alt="잇는식당의 프렌치 어니언스프 플레이트. 달걀 위에 양파잼이 올라가 있다" width="960" height="720">
+  <p class="lead">1분이면 끝나요.</p>
+  <div class="body">
+    <p>잇는식당에서 식사를 했거나 양파잼을 먹어 본 분이면 누구나 답할 수 있어요. 사진이나 글을 눌러 고르면 됩니다.</p>
+    <p>이름이나 연락처는 받지 않아요.</p>
+  </div>
+  <div class="push"></div>
+  <button type="button" class="cta" id="start">시작하기</button>
+</section>
+
+<!-- 1 -->
+<section class="screen" id="s-q1" aria-label="첫 번째 질문">
+  <p class="step">질문 1</p>
+  <h2>잇는식당에서<br><em>무엇을 해봤나요</em></h2>
+  <p class="how">해본 것을 모두 골라 주세요</p>
+  <div class="tiles" data-q="did" data-multi>
+    <button type="button" class="tile" data-v="meal" aria-pressed="false"><img src="itneun-img/meal.jpg" alt="" width="440" height="440"><span>식사를 했어요</span></button>
+    <button type="button" class="tile" data-v="jam" aria-pressed="false"><img src="itneun-img/jam-1.jpg" alt="" width="440" height="440"><span>양파잼을 먹어 봤어요</span></button>
+    <button type="button" class="tile" data-v="shelf" aria-pressed="false"><img src="itneun-img/shelf.jpg" alt="" width="440" height="440"><span>매대에서 함양 식재료를 샀어요</span></button>
+    <button type="button" class="tile" data-v="popup" aria-pressed="false"><img src="itneun-img/popup.jpg" alt="" width="440" height="440"><span>8월 팝업에서 샌드위치를 먹었어요</span></button>
+  </div>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 2 -->
+<section class="screen" id="s-q2" aria-label="두 번째 질문">
+  <p class="step">질문 2</p>
+  <h2>함양,<br><em>가본 적 있나요</em></h2>
+  <img class="photo wide" src="itneun-img/hamyang.jpg" alt="산이 겹겹이 이어진 함양의 풍경" width="880" height="512">
+  <ul class="opts" data-q="visited">
+    <li><button type="button" class="opt" data-v="live" aria-pressed="false">살아봤거나 자주 가요</button></li>
+    <li><button type="button" class="opt" data-v="trip" aria-pressed="false">여행으로 가봤어요</button></li>
+    <li><button type="button" class="opt" data-v="pass" aria-pressed="false">지나가면서 봤어요</button></li>
+    <li><button type="button" class="opt" data-v="none" aria-pressed="false">아직 없어요</button></li>
+  </ul>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 3 -->
+<section class="screen" id="s-q3" aria-label="세 번째 질문">
+  <p class="step">질문 3</p>
+  <h2>지금 함양 하면<br><em>무엇이 떠오르나요</em></h2>
+  <p class="how">떠오르는 것을 모두 골라 주세요</p>
+  <div class="tiles three" data-q="recall" data-multi>
+    <button type="button" class="tile" data-v="onion" aria-pressed="false"><img src="itneun-img/jam-2.jpg" alt="" width="440" height="440"><span>양파</span></button>
+    <button type="button" class="tile" data-v="wheat" aria-pressed="false"><img src="itneun-img/wheat.jpg" alt="" width="440" height="440"><span>우리밀</span></button>
+    <button type="button" class="tile" data-v="egg" aria-pressed="false"><img src="itneun-img/egg.jpg" alt="" width="440" height="440"><span>달걀</span></button>
+    <button type="button" class="tile" data-v="farmer" aria-pressed="false"><img src="itneun-img/farmer.jpg" alt="" width="440" height="440"><span>농부 얼굴이나 이름</span></button>
+    <button type="button" class="tile" data-v="jirisan" aria-pressed="false"><img src="itneun-img/jirisan.jpg" alt="" width="440" height="440"><span>지리산</span></button>
+    <button type="button" class="tile plain" data-v="none" data-none aria-pressed="false"><span>떠오르는 게 없어요</span></button>
+  </div>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 4 -->
+<section class="screen" id="s-q4" aria-label="네 번째 질문">
+  <p class="step">질문 4</p>
+  <h2>잇는식당을 알고 나서<br><em>해본 것이 있나요</em></h2>
+  <p class="how">해본 것을 모두 골라 주세요</p>
+  <ul class="opts multi" data-q="done" data-multi>
+    <li><button type="button" class="opt" data-v="read" aria-pressed="false">재료가 어디서 왔는지 읽어봤어요</button></li>
+    <li><button type="button" class="opt" data-v="talk" aria-pressed="false">주변에 함양이나 농부 이야기를 했어요</button></li>
+    <li><button type="button" class="opt" data-v="gift" aria-pressed="false">함양 것을 선물했어요</button></li>
+    <li><button type="button" class="opt" data-v="search" aria-pressed="false">함양을 찾아봤어요</button></li>
+    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">없어요</button></li>
+  </ul>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 5 -->
+<section class="screen" id="s-q5" aria-label="다섯 번째 질문">
+  <p class="step">질문 5</p>
+  <h2>앞으로<br><em>해보고 싶은 것이 있나요</em></h2>
+  <p class="how">해보고 싶은 것을 모두 골라 주세요</p>
+  <ul class="opts multi" data-q="want" data-multi>
+    <li><button type="button" class="opt" data-v="supper" aria-pressed="false">농부와 함께하는 저녁 식사</button></li>
+    <li><button type="button" class="opt" data-v="trip" aria-pressed="false">함양 1박 2일</button></li>
+    <li><button type="button" class="opt" data-v="box" aria-pressed="false">함양 식재료를 집에서 받아보기</button></li>
+    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">없어요</button></li>
+  </ul>
+  <p class="msg" id="sendmsg" role="status" aria-live="polite"></p>
+  <div class="push"></div>
+  <button type="button" class="cta stick" id="send" disabled>보내기</button>
+</section>
+
+<!-- 끝 -->
+<section class="screen" id="s-end" aria-label="마침">
+  <p class="eyebrow">잇는식당 × 경남 함양</p>
+  <h2 id="endtitle">고맙습니다.<br><em>답을 잘 받았어요</em></h2>
+  <div class="tally" id="tally" hidden>
+    <p id="tallytext"></p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <small id="tallynote"></small>
+  </div>
+
+  <a class="supper" id="supper" href="itneun-supper.html?src=survey">
+    <img src="itneun-img/supper-01.jpg" alt="잇는저녁 No.01 포스터. 청미래농장 김미지 농부, 2027년 1월 30일 토요일 18시 30분부터 20시 30분" width="900" height="1125">
+    <span class="sbody">
+      <span class="pick" id="pick" hidden>방금 고른 저녁 식사가 1월 30일에 열려요</span>
+      <small>잇는저녁 첫 번째</small>
+      <b>청미래농장 김미지 농부와<br>함께하는 저녁</b>
+      <span class="when">1월 30일(토) 저녁 6시 30분 · 잇는식당<br>저녁식사와 1번란 달걀 10구 포함 45,000원</span>
+      <span class="cta">잇는저녁 신청하기</span>
+    </span>
+  </a>
+
+  <h3>잇는식당 식탁의 재료를 기른 사람들</h3>
+  <p class="hint">카드를 누르면 뒤집혀요</p>
+  <div class="cards">
+    <button type="button" class="pcard" aria-pressed="false">
+      <span class="in">
+        <span class="face front"><img src="itneun-img/farmer.jpg" alt="양파 바구니를 든 강호현 농부" width="112" height="112"><span class="who"><small>양파</small><strong>파모니 강호현 농부</strong><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>뒤집기</i></span></span>
+        <span class="face back"><p><b>양파 · 파모니 강호현 농부</b>벼베기가 끝난 논에서 지리산 바람을 맞으며 겨울을 난 양파예요. 프렌치 어니언스프와 양파잼에 들어갑니다.</p></span>
+      </span>
+    </button>
+    <button type="button" class="pcard" aria-pressed="false">
+      <span class="in">
+        <span class="face front"><img src="hamyang-img/wheat-miller.jpg" alt="밀밭에서 밀가루 포대를 안은 지리산우리밀 생산자" width="112" height="112"><span class="who"><small>우리밀</small><strong>지리산우리밀 김경태·김정숙 남매</strong><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>뒤집기</i></span></span>
+        <span class="face back"><p><b>우리밀 · 지리산우리밀 김경태·김정숙 남매</b>30년 전 아버지가 시작한 제분소를 남매가 이어 밀을 빻아요. 우리 통밀 버섯 리조또에 들어갑니다.</p></span>
+      </span>
+    </button>
+    <button type="button" class="pcard" aria-pressed="false">
+      <span class="in">
+        <span class="face front"><img src="itneun-img/egg.jpg" alt="양파잼을 올린 잇는식당의 달걀" width="112" height="112"><span class="who"><small>달걀</small><strong>청미래농장 김미지 농부</strong><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>뒤집기</i></span></span>
+        <span class="face back"><p><b>달걀 · 청미래농장 김미지 농부</b>닭을 풀어 기르는 농장에서 온 유정란이에요. 난각번호는 1번입니다. 플레이트의 데블드에그에 들어갑니다.</p></span>
+      </span>
+    </button>
+  </div>
+
+  <a class="cta ghost" href="hamyang-jam.html?src=survey" style="margin-top:22px">양파잼 이야기 읽기</a>
+  <a class="cta ghost" href="https://smartstore.naver.com/it-neun">잇는식당 스마트스토어</a>
+  <button type="button" class="again" id="again" hidden>다른 사람이 이어서 답하기</button>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+  /* ── 설정 ── */
+  var API = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
+  var KEY = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
+  var DONE_KEY = 'itneun_hy_done';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-end'];
+  var fill = $('fill'), back = $('back'), count = $('count');
+  var cur = 's-cover';
+
+  function uuid(){
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+          var r = Math.random()*16|0; return (c==='x' ? r : (r&0x3|0x8)).toString(16);
+        });
+  }
+  var qs = new URLSearchParams(location.search);
+  var S = { sid: uuid(), src: (qs.get('src')||'').toLowerCase() || null,
+            did:null, visited:null, recall:null, done:null, want:null,
+            finished:false, steps:{} };
+
+  /* ── 저장: 처음 한 번 넣고, 그다음부터는 sid로 고친다 (hamyang_popup과 같은 방식) ── */
+  var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY,
+               'Content-Type':'application/json', 'Prefer':'return=minimal' };
+  var inserted = false, chain = Promise.resolve(true);
+  function save(){
+    var body = JSON.stringify(S);
+    chain = chain.then(function(){
+      var req = inserted
+        ? fetch(API+'itneun_hamyang?sid=eq.'+encodeURIComponent(S.sid), { method:'PATCH', headers:HEAD, body:body, keepalive:true })
+        : fetch(API+'itneun_hamyang', { method:'POST', headers:HEAD, body:body, keepalive:true });
+      return req.then(function(r){ if(r.ok){ inserted = true; } return r.ok; })
+                .catch(function(){ return false; });
+    });
+    return chain;
+  }
+  function stamp(k){ if(!S.steps[k]){ S.steps[k] = new Date().toISOString(); } }
+
+  /* ── 화면 넘기기 ── */
+  function go(id, rev){
+    var from = $(cur), to = $(id);
+    from.classList.remove('on','rev');
+    to.classList.toggle('rev', !!rev);
+    to.classList.add('on');
+    to.scrollTop = 0;
+    cur = id;
+    var i = ORDER.indexOf(id);
+    fill.style.width = (i / (ORDER.length-1) * 100) + '%';
+    count.textContent = (i >= 1 && i <= 5) ? (i + ' / 5') : '';
+    back.hidden = !(i >= 2 && i <= 5);
+    stamp(id.replace('s-',''));
+  }
+  back.addEventListener('click', function(){
+    var i = ORDER.indexOf(cur);
+    if(i >= 2 && i <= 5){ go(ORDER[i-1], true); }
+  });
+
+  /* ── 선택지 ── */
+  function readGroup(g){
+    var on = g.querySelectorAll('[aria-pressed="true"]'), v = [];
+    for(var i=0;i<on.length;i++){ v.push(on[i].getAttribute('data-v')); }
+    return v;
+  }
+  var groups = document.querySelectorAll('[data-q]');
+  Array.prototype.forEach.call(groups, function(g){
+    var key = g.getAttribute('data-q'), multi = g.hasAttribute('data-multi');
+    var screen = g.closest('.screen');
+    var next = screen.querySelector('[data-next], #send');
+    g.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-v]') : null;
+      if(!b){ return; }
+      var was = b.getAttribute('aria-pressed') === 'true';
+      var all = g.querySelectorAll('[data-v]');
+      if(!multi){
+        for(var i=0;i<all.length;i++){ all[i].setAttribute('aria-pressed','false'); }
+        b.setAttribute('aria-pressed','true');
+      }else if(b.hasAttribute('data-none')){
+        for(var j=0;j<all.length;j++){ all[j].setAttribute('aria-pressed','false'); }
+        b.setAttribute('aria-pressed', was ? 'false' : 'true');
+      }else{
+        var none = g.querySelector('[data-none]');
+        if(none){ none.setAttribute('aria-pressed','false'); }
+        b.setAttribute('aria-pressed', was ? 'false' : 'true');
+      }
+      var v = readGroup(g);
+      S[key] = v.length ? v.join(',') : null;
+      next.disabled = !v.length;
+      $('sendmsg').textContent = '';
+      /* 하나만 고르는 질문은 고르면 바로 넘어간다 */
+      if(!multi && v.length){
+        var here = cur;
+        setTimeout(function(){ if(cur === here){ save(); go(ORDER[ORDER.indexOf(cur)+1]); } }, 380);
+      }
+    });
+  });
+
+  /* 다음 버튼 — 답을 저장하고 넘어간다 */
+  $('deck').addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('[data-next]') : null;
+    if(!t || t.disabled){ return; }
+    save();
+    go(ORDER[ORDER.indexOf(cur)+1]);
+  });
+  $('start').addEventListener('click', function(){ go('s-q1'); });
+
+  /* 보내기 */
+  var send = $('send');
+  send.addEventListener('click', function(){
+    if(send.disabled){ return; }
+    send.disabled = true; send.textContent = '보내는 중…';
+    $('sendmsg').textContent = '';
+    S.finished = true; stamp('end');
+    save().then(function(ok){
+      if(!ok){
+        S.finished = false; delete S.steps.end;
+        send.disabled = false; send.textContent = '보내기';
+        $('sendmsg').textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요. 고른 답은 그대로 있어요.';
+        return;
+      }
+      try{ localStorage.setItem(DONE_KEY, JSON.stringify({ at:Date.now(), want:S.want })); }catch(e){}
+      showEnd(S.want, false);
+    });
+  });
+
+  /* ── 마지막 화면 ── */
+  function showEnd(want, returning){
+    if(returning){
+      $('endtitle').innerHTML = '이미 답해 주셨어요.<br><em>고맙습니다</em>';
+      $('again').hidden = false;
+    }
+    if(want && want.split(',').indexOf('supper') >= 0){ $('pick').hidden = false; }
+    go('s-end');
+    back.hidden = true;
+    fetch(API+'itneun_hamyang_public?select=visited,src&finished=is.true', { headers:{ 'apikey':KEY, 'Authorization':'Bearer '+KEY } })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rows){
+        rows = rows.filter(function(r){ return r.src !== 'test'; });
+        var n = rows.length, never = rows.filter(function(r){ return r.visited === 'none'; }).length;
+        if(n < 5){ return; }
+        $('tallytext').innerHTML = '지금까지 <b>'+n+'명</b>이 답했어요. 그 가운데 <b>'+never+'명</b>은 함양에 아직 가본 적이 없어요.';
+        $('tallynote').textContent = '함양에 가본 적 없는 사람 '+Math.round(never/n*100)+'%';
+        $('tally').hidden = false;
+        setTimeout(function(){ $('meter').style.width = (never/n*100)+'%'; }, 120);
+      }).catch(function(){});
+  }
+  $('again').addEventListener('click', function(){
+    try{ localStorage.removeItem(DONE_KEY); }catch(e){}
+    location.reload();
+  });
+
+  /* 생산자 카드 뒤집기 — 옆으로 선 순간에 앞뒤를 바꿔 끼운다 */
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  Array.prototype.forEach.call(document.querySelectorAll('.pcard'), function(c){
+    var busy = false;
+    c.addEventListener('click', function(){
+      if(busy){ return; }
+      function swap(){
+        var f = c.classList.toggle('flipped');
+        c.setAttribute('aria-pressed', f ? 'true' : 'false');
+      }
+      if(still){ swap(); return; }
+      busy = true;
+      c.classList.add('turn');
+      setTimeout(function(){ swap(); c.classList.remove('turn'); }, 170);
+      setTimeout(function(){ busy = false; }, 360);
+    });
+  });
+
+  /* ── 시작 ── */
+  var doneBefore = null;
+  try{ doneBefore = JSON.parse(localStorage.getItem(DONE_KEY) || 'null'); }catch(e){}
+  $('s-cover').classList.add('on');
+  stamp('cover');
+  if(doneBefore){ showEnd(doneBefore.want, true); }
+})();
+</script>
+</body>
+</html>

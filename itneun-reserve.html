@@ -150,7 +150,7 @@ const seatsOf = id => (slots.find(s => s.id === id) || {}).seats_left ?? 0;
 
 async function loadSlots(){
   const { data, error } = await sb.from('itneun_reserve_slots')
-    .select('id,label,starts,ends,cap,is_open,seats_left,sort').order('sort');
+    .select('id,label,starts,ends,cap,is_open,seats_left,sort').eq('event_date', '2026-12-24').order('sort');
   if (error) { $('slots').innerHTML = '<div class="slots-loading">불러오지 못했습니다. 새로고침해 주세요.</div>'; return; }
   slots = data || [];
   if (picked && (!slots.find(s => s.id === picked)?.is_open || seatsOf(picked) < 1)) picked = null;

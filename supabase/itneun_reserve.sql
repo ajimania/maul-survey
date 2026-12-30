@@ -47,6 +47,9 @@ create table if not exists public.itneun_reserve (
 
 create index if not exists itneun_reserve_slot_idx on public.itneun_reserve (slot_id);
 
+-- 신청하면서 남긴 질문 (잇는저녁 신청 페이지에서 받는다)
+alter table public.itneun_reserve add column if not exists note text;
+
 -- RLS 켜고 정책 0개 → 익명 키로는 읽지도 쓰지도 못함. 아래 함수로만 저장·조회
 alter table public.itneun_reserve_slot enable row level security;
 alter table public.itneun_reserve      enable row level security;
@@ -186,7 +189,7 @@ begin
     'slots', coalesce((select jsonb_agg(to_jsonb(v) order by v.sort) from public.itneun_reserve_slots v), '[]'::jsonb),
     'rows',  coalesce((select jsonb_agg(jsonb_build_object(
                 'id', r.id, 'created_at', r.created_at, 'slot_id', r.slot_id, 'name', r.name,
-                'companions', r.companions, 'phone', r.phone, 'status', r.status, 'src', r.src)
+                'companions', r.companions, 'phone', r.phone, 'status', r.status, 'src', r.src, 'note', r.note)
               order by r.created_at) from public.itneun_reserve r), '[]'::jsonb));
 end $$;
 

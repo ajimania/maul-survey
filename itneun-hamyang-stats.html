@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>잇는식당과 함양 · 응답 결과</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF5EA; --card:#FFFDF7; --line:#DBD2C0; --line-soft:#E8E1D2;
+  --ink:#4A3D2E; --ink-soft:#6E6152; --muted:#857A6A;
+  --accent:#A8792B; --accent-soft:#F4EDDD; --brick:#BE4A2F; --green:#5C6B3F;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;letter-spacing:-.2px;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:44px 22px 60px;}
+h1{font-size:22px;font-weight:800;letter-spacing:-.8px;}
+.sub{margin-top:8px;font-size:13px;color:var(--muted);line-height:1.7;}
+.sub a{color:var(--accent);font-weight:600;}
+.stamp{margin-top:4px;font-size:12px;color:var(--muted);}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.btn{padding:10px 16px;cursor:pointer;background:none;border:1px solid var(--line);border-radius:3px;font-family:inherit;font-size:13px;font-weight:700;color:var(--accent);}
+.btn:active{background:var(--accent-soft);}
+.card{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px 20px;box-shadow:0 1px 3px rgba(74,61,46,.05);}
+.card h2{font-size:16px;font-weight:800;letter-spacing:-.5px;}
+.card .note{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.7;}
+.nums{display:flex;gap:10px;margin-top:16px;}
+.num{flex:1;background:var(--accent-soft);border-radius:3px;padding:13px 8px;text-align:center;}
+.num .k{font-size:11.5px;color:var(--ink-soft);}
+.num .v{margin-top:4px;font-size:22px;font-weight:800;color:var(--accent);}
+.num .v span{font-size:12px;font-weight:600;margin-left:1px;}
+.lines{margin-top:14px;list-style:none;}
+.lines li{padding:12px 0;border-bottom:1px dashed var(--line-soft);font-size:15px;line-height:1.75;}
+.lines li:last-child{border-bottom:none;padding-bottom:0;}
+.lines b{font-weight:800;color:var(--brick);}
+.bars{margin-top:14px;}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px;align-items:center;padding:7px 0;}
+.row .l{font-size:13.5px;color:var(--ink);line-height:1.5;}
+.row .n{font-size:13px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.row .n b{color:var(--ink);font-weight:700;}
+.row .t{grid-column:1/-1;height:7px;background:var(--line-soft);border-radius:999px;overflow:hidden;}
+.row .t i{display:block;height:100%;background:var(--accent);border-radius:999px;}
+.row.none .t i{background:var(--muted);}
+.tbl{width:100%;margin-top:14px;border-collapse:collapse;font-size:13px;}
+.tbl th,.tbl td{padding:8px 6px;border-bottom:1px dashed var(--line-soft);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.tbl th{font-size:11.5px;font-weight:700;color:var(--muted);white-space:normal;vertical-align:bottom;line-height:1.45;}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal;color:var(--ink);}
+.tbl tr:last-child td{border-bottom:none;}
+.scroll{overflow-x:auto;}
+.scroll .tbl{min-width:520px;}
+.scroll .tbl td:first-child{min-width:110px;}
+.msg{margin-top:26px;font-size:14px;color:var(--ink-soft);text-align:center;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>잇는식당과 함양 · 응답 결과</h1>
+  <p class="sub">다섯 문항 설문(<a href="itneun-hamyang.html?src=test" target="_blank" rel="noopener">페이지 열기</a>)에 끝까지 답한 사람만 셉니다. 주소 뒤에 <b>?src=test</b>를 붙여 남긴 응답은 빼고 셉니다. 날짜는 한국 시간 기준입니다.</p>
+  <p class="stamp" id="stamp"></p>
+  <div class="tools">
+    <button class="btn" id="copy">문장 복사</button>
+    <button class="btn" id="csv">응답 CSV</button>
+    <button class="btn" id="reload">새로고침</button>
+  </div>
+  <div id="out"></div>
+  <p class="msg" id="msg" hidden></p>
+</div>
+
+<script>
+const KEY = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
+const URL_ = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/itneun_hamyang_public?select=*&order=created_at.asc';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WEEK = ['일','월','화','수','목','금','토'];
+
+const Q = {
+  did:     { title:'1. 잇는식당에서 무엇을 해봤나요', multi:true,
+             opts:[['meal','식사를 했어요'],['jam','양파잼을 먹어 봤어요'],['shelf','매대에서 함양 식재료를 샀어요'],['popup','8월 팝업에서 샌드위치를 먹었어요']] },
+  visited: { title:'2. 함양, 가본 적 있나요', multi:false,
+             opts:[['live','살아봤거나 자주 가요'],['trip','여행으로 가봤어요'],['pass','지나가면서 봤어요'],['none','아직 없어요']] },
+  recall:  { title:'3. 지금 함양 하면 무엇이 떠오르나요', multi:true,
+             opts:[['onion','양파'],['wheat','우리밀'],['egg','달걀'],['farmer','농부 얼굴이나 이름'],['jirisan','지리산'],['none','떠오르는 게 없어요']] },
+  done:    { title:'4. 잇는식당을 알고 나서 해본 것이 있나요', multi:true,
+             opts:[['read','재료가 어디서 왔는지 읽어봤어요'],['talk','주변에 함양이나 농부 이야기를 했어요'],['gift','함양 것을 선물했어요'],['search','함양을 찾아봤어요'],['none','없어요']] },
+  want:    { title:'5. 앞으로 해보고 싶은 것이 있나요', multi:true,
+             opts:[['supper','농부와 함께하는 저녁 식사'],['trip','함양 1박 2일'],['box','함양 식재료를 집에서 받아보기'],['none','없어요']] },
+};
+const SRC = { table:'식당 테이블 QR', jam:'양파잼 구매자', link:'링크 공유', insta:'인스타그램' };
+const has = (r, k, v) => (r[k] || '').split(',').includes(v);
+const TABLE = ['onion','wheat','egg','farmer'];           // 잇는식당 식탁에 오르는 것
+const recalls = r => TABLE.some(v => has(r,'recall',v));
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+let ROWS = [], LINES = [];
+
+function bars(key, rows){
+  const q = Q[key], n = rows.length;
+  return `<div class="card"><h2>${q.title}</h2>
+    ${q.multi ? '<p class="note">여러 개를 고를 수 있어서 합이 100%를 넘습니다.</p>' : ''}
+    <div class="bars">${q.opts.map(([v, label]) => {
+      const c = rows.filter(r => has(r, key, v)).length;
+      return `<div class="row${v === 'none' && q.multi ? ' none' : ''}">
+        <div class="l">${label}</div><div class="n"><b>${c}</b>명 · ${pct(c, n)}%</div>
+        <div class="t"><i style="width:${pct(c, n)}%"></i></div></div>`;
+    }).join('')}</div></div>`;
+}
+
+function render(all){
+  const rows = all.filter(r => r.src !== 'test');
+  const fin = rows.filter(r => r.finished);
+  ROWS = fin;
+  const n = fin.length;
+  const now = new Date();
+  $('stamp').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} 기준`;
+
+  if(!n){
+    LINES = [];
+    $('out').innerHTML = `<div class="card"><h2>아직 끝까지 답한 사람이 없습니다</h2>
+      <p class="note">첫 답을 남긴 사람 ${rows.length}명</p></div>`;
+    return;
+  }
+
+  const never = fin.filter(r => r.visited === 'none');
+  const neverRecall = never.filter(recalls);
+  const talk = fin.filter(r => has(r,'done','talk')).length;
+  const trip = fin.filter(r => has(r,'want','trip')).length;
+  const supper = fin.filter(r => has(r,'want','supper')).length;
+  const doneAny = fin.filter(r => r.done && !has(r,'done','none')).length;
+
+  LINES = [
+    `응답자 ${n}명 가운데 ${never.length}명은 함양에 가본 적이 없습니다.`,
+    `그 ${never.length}명 가운데 ${neverRecall.length}명이 지금 함양 하면 양파·우리밀·달걀·농부 가운데 하나 이상을 떠올립니다.`,
+    `응답자 ${n}명 가운데 ${talk}명이 주변에 함양이나 농부 이야기를 했고, ${trip}명이 함양 1박 2일을 해보고 싶다고 답했습니다.`,
+    `${supper}명이 농부와 함께하는 저녁 식사를 해보고 싶다고 답했습니다.`,
+    `잇는식당을 알고 나서 한 가지 이상을 해본 사람은 ${doneAny}명입니다.`,
+  ];
+  const bold = s => esc(s).replace(/(\d+명)/g, '<b>$1</b>');
+
+  /* 유입 */
+  const srcMap = new Map();
+  fin.forEach(r => { const k = SRC[r.src] || (r.src ? r.src : '주소 직접'); srcMap.set(k, (srcMap.get(k) || 0) + 1); });
+  const srcRows = [...srcMap.entries()].sort((a,b) => b[1]-a[1]);
+
+  /* 경험별 */
+  const groups = Q.did.opts.map(([v, label]) => [label.replace(/를 했어요|을 먹어 봤어요|를 샀어요|를 먹었어요/,'').replace('매대에서 함양 식재료','매대 구매').replace('8월 팝업에서 샌드위치','8월 팝업 샌드위치'), fin.filter(r => has(r,'did',v))]);
+  const cross = groups.map(([label, g]) => `<tr><td>${label}</td><td><b>${g.length}</b>명</td>
+    <td>${g.filter(r => r.visited === 'none').length}명</td>
+    <td>${g.filter(recalls).length}명</td>
+    <td>${g.filter(r => has(r,'done','talk')).length}명</td>
+    <td>${g.filter(r => has(r,'want','supper')).length}명</td>
+    <td>${g.filter(r => has(r,'want','trip')).length}명</td></tr>`).join('');
+
+  /* 날짜별 */
+  const dayMap = new Map();
+  fin.forEach(r => {
+    const d = new Date(new Date(r.created_at).getTime() + 9*3600*1000);
+    const k = d.toISOString().slice(0,10);
+    dayMap.set(k, (dayMap.get(k) || 0) + 1);
+  });
+  const days = [...dayMap.entries()].sort((a,b) => a[0] < b[0] ? 1 : -1).slice(0, 14).map(([k, c]) => {
+    const d = new Date(k + 'T00:00:00Z');
+    return `<tr><td>${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 (${WEEK[d.getUTCDay()]})</td><td><b>${c}</b>명</td></tr>`;
+  }).join('');
+
+  $('out').innerHTML = `
+    <div class="card">
+      <h2>응답</h2>
+      <div class="nums">
+        <div class="num"><div class="k">끝까지 답한 사람</div><div class="v">${n}<span>명</span></div></div>
+        <div class="num"><div class="k">첫 답을 남긴 사람</div><div class="v">${rows.length}<span>명</span></div></div>
+        <div class="num"><div class="k">끝까지 간 비율</div><div class="v">${pct(n, rows.length)}<span>%</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>발표자료에 옮길 문장</h2>
+      <p class="note">숫자는 응답이 들어올 때마다 바뀝니다. '문장 복사'를 누르면 아래 문장이 그대로 복사됩니다.</p>
+      <ul class="lines">${LINES.map(l => `<li>${bold(l)}</li>`).join('')}</ul>
+    </div>
+    ${['did','visited','recall','done','want'].map(k => bars(k, fin)).join('')}
+    <div class="card">
+      <h2>무엇을 해본 사람이 어떻게 답했나</h2>
+      <p class="note">한 사람이 여러 줄에 들어갈 수 있습니다. '떠올림'은 양파·우리밀·달걀·농부 가운데 하나 이상을 고른 사람입니다.</p>
+      <div class="scroll"><table class="tbl">
+        <tr><th>해본 것</th><th>응답</th><th>함양에 가본 적 없음</th><th>떠올림</th><th>이야기함</th><th>저녁 식사</th><th>1박 2일</th></tr>
+        ${cross}
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>어디로 들어왔나</h2>
+      <table class="tbl">${srcRows.map(([k, c]) => `<tr><td>${esc(k)}</td><td><b>${c}</b>명</td></tr>`).join('')}</table>
+    </div>
+    <div class="card">
+      <h2>날짜별 응답</h2>
+      <p class="note">최근 14일까지 보여줍니다.</p>
+      <table class="tbl">${days}</table>
+    </div>`;
+}
+
+async function load(){
+  $('msg').hidden = true;
+  try{
+    const res = await fetch(URL_, { headers:{ apikey:KEY, Authorization:'Bearer '+KEY } });
+    if(!res.ok) throw new Error(res.status);
+    render(await res.json());
+  }catch(e){
+    $('out').innerHTML = '';
+    $('stamp').textContent = '';
+    $('msg').textContent = '결과를 불러오지 못했어요. Supabase에 itneun_hamyang.sql을 실행했는지 확인해 주세요.';
+    $('msg').hidden = false;
+  }
+}
+
+$('reload').onclick = load;
+$('copy').onclick = async () => {
+  if(!LINES.length) return;
+  const text = LINES.join('\n');
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  $('copy').textContent = '복사했어요';
+  setTimeout(() => $('copy').textContent = '문장 복사', 1500);
+};
+$('csv').onclick = () => {
+  if(!ROWS.length) return;
+  const cols = ['created_at','src','did','visited','recall','done','want'];
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = '\uFEFF' + [cols.join(',')].concat(ROWS.map(r => cols.map(c => cell(r[c])).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = '잇는식당_함양_응답.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+load();
+</script>
+</body>
+</html>
