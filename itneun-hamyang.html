@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>잇는식당과 함양 — 다섯 가지 질문</title>
-<meta name="claude:search" content="잇는식당에서 식사를 했거나 양파잼을 먹어 본 사람에게 묻는 다섯 문항 설문 페이지입니다. 사진 타일을 눌러 답하고 한 화면씩 넘어가며, 마지막 화면에서 지금까지의 응답 수와 재료를 기른 생산자 카드를 봅니다. 이름과 연락처는 받지 않습니다. 크림색 종이 바탕에 짙은 갈색 글씨를 쓴 모바일 화면입니다.">
+<meta name="claude:search" content="잇는식당에서 식사를 했거나 양파잼을 먹어 본 사람에게 묻는 다섯 문항 설문 페이지입니다. 사진 타일을 눌러 답하고 한 화면씩 넘어가며, 다섯 질문 뒤에 잇는저녁 1월 30일 신청 화면이 이어지고, 마지막 화면에서 응답 수와 재료를 기른 생산자 카드를 봅니다. 설문 답에는 이름·연락처·시각을 남기지 않고 신청 정보와 따로 저장합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--paper:#FAF5EA;--card:#FFFDF7;--line:#DBD2C0;--line-soft:#E8E1D2;--ink:#4A3D2E;--ink-soft:#6E6152;--muted:#857A6A;--green:#5C6B3F;--green-soft:#EDF0E4;--gold:#D9A63C;--brick:#BE4A2F}
@@ -14,6 +14,7 @@ html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
 a:focus-visible,button:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
@@ -84,6 +85,48 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 .opt[aria-pressed="true"]::before{background-color:var(--ink);border-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5'/%3E%3C/svg%3E");animation:pop .22s ease}
 .opt.none{background:transparent;border-style:dashed;border-color:var(--line);color:var(--ink-soft)}
 
+/* 잇는저녁 신청 화면 */
+.screen > *{flex-shrink:0}
+.pick{align-self:flex-start;margin:0 0 14px;padding:4px 11px;border-radius:999px;background:var(--brick);color:#fff;font-size:12.5px;font-weight:700;line-height:1.5}
+.poster{display:block;width:100%;aspect-ratio:900/1125;object-fit:cover;border-radius:3px;margin:0 0 20px;background:#0A0AC8}
+.info{margin:6px 0 0;padding:4px 18px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px}
+.info div{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line-soft);font-size:15px;line-height:1.6}
+.info div:last-child{border-bottom:0}
+.info dt{flex:none;width:52px;color:var(--muted);font-size:13.5px;padding-top:1px}
+.info dd{margin:0;font-weight:600;min-width:0}
+.info dd small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft)}
+.seats{margin:12px 0 0;font-size:13.5px;color:var(--muted);min-height:1.7em}
+.seats b{color:var(--brick);font-weight:800}
+.apart{margin:14px 0 0;padding:14px 16px;background:var(--green-soft);border-radius:3px;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+.apart b{display:block;margin-bottom:2px;color:var(--ink);font-size:14px}
+#ask .cta:first-child{margin-top:18px}
+#form{margin:26px 0 0}
+#form h3{margin:0 0 14px}
+.f{display:block;margin:0 0 18px}
+.f > span{display:block;margin:0 0 6px;font-size:14px;font-weight:700}
+.f > span small{font-weight:400;color:var(--muted);margin-left:4px}
+.inp{display:block;width:100%;min-height:54px;padding:13px 15px;border:1px solid var(--line);border-radius:3px;background:var(--card);font-size:17px}
+.inp::placeholder{color:#B5AB9B}
+.inp:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.inp.ta{min-height:104px;resize:vertical;font-size:16px;line-height:1.65}
+.cnt{display:flex;align-items:center;gap:12px}
+.cnt button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:600;line-height:1}
+.cnt button:disabled{opacity:.35;cursor:default}
+.cnt output{min-width:64px;text-align:center;font-size:21px;font-weight:800}
+.fhint{margin:6px 0 0;font-size:13px;color:var(--muted);min-height:1.4em}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:2px 0 4px;font-size:14px;color:var(--ink-soft);cursor:pointer}
+.agree input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ink)}
+.err{margin:14px 0 0;padding:11px 14px;border-radius:3px;background:#F7E3DD;color:#9C3A22;font-size:14px;font-weight:600}
+.closed{margin:18px 0 0;padding:18px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;font-size:15px;font-weight:600;text-align:center}
+.sdone{margin:20px 0 0;padding:22px 20px 18px;background:var(--green-soft);border-radius:3px}
+.sdone h3{margin:0 0 12px}
+.sum{margin:0 0 14px;border-top:1px solid rgba(92,107,63,.25)}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(92,107,63,.25);font-size:15px}
+.sum span:first-child{color:var(--ink-soft)}
+.sum span:last-child{font-weight:700;text-align:right}
+.sdone p{margin:0 0 8px;font-size:14px;color:var(--ink-soft)}
+.links{margin-top:12px}
+
 /* 마지막 화면 */
 .tally{margin:4px 0 0;padding:18px 18px 16px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px}
 .tally p{margin:0;font-size:15px;line-height:1.7;color:var(--ink)}
@@ -108,14 +151,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 .pcard .who i svg{width:12px;height:12px}
 .pcard .back p{margin:0;font-size:14.5px;line-height:1.7}
 .pcard .back p b{display:block;margin-bottom:4px;color:#F3D48A;font-size:13px;font-weight:700}
-.supper{display:block;flex:none;margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden;text-decoration:none;box-shadow:0 6px 22px rgba(74,61,46,.10)}
-.supper img{display:block;width:100%;aspect-ratio:900/1125;object-fit:cover;background:#0A0AC8}
-.supper .sbody{display:block;padding:18px 18px 20px}
-.supper .pick{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:var(--brick);color:#fff;font-size:12.5px;font-weight:700;line-height:1.5}
-.supper small{display:block;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.04em}
-.supper b{display:block;margin-top:4px;font-size:22px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
-.supper .when{display:block;margin-top:10px;font-size:14.5px;line-height:1.7;color:var(--ink-soft)}
-.supper .cta{margin-top:16px}
 .again{display:block;margin:18px auto 0;padding:10px 6px;background:none;border:0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
@@ -140,7 +175,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   <p class="lead">1분이면 끝나요.</p>
   <div class="body">
     <p>잇는식당에서 식사를 했거나 양파잼을 먹어 본 분이면 누구나 답할 수 있어요. 사진이나 글을 눌러 고르면 됩니다.</p>
-    <p>이름이나 연락처는 받지 않아요.</p>
   </div>
   <div class="push"></div>
   <button type="button" class="cta" id="start">시작하기</button>
@@ -222,10 +256,73 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   </ul>
   <p class="msg" id="sendmsg" role="status" aria-live="polite"></p>
   <div class="push"></div>
-  <button type="button" class="cta stick" id="send" disabled>보내기</button>
+  <button type="button" class="cta stick" id="send" disabled>다음</button>
 </section>
 
-<!-- 끝 -->
+<!-- 잇는저녁 신청 -->
+<section class="screen" id="s-supper" aria-label="잇는저녁 신청">
+  <span class="pick" id="pick" hidden>방금 고른 저녁 식사가 1월 30일에 열려요</span>
+  <p class="step">잇는저녁 첫 번째</p>
+  <h2>청미래농장 김미지 농부와<br><em>함께하는 저녁</em></h2>
+  <img class="poster" src="itneun-img/supper-01.jpg?v=2" alt="잇는저녁 No.01 포스터. 청미래농장 김미지 농부, 2027년 1월 30일 토요일 18시 30분부터 20시 30분" width="900" height="1125">
+  <p class="t">지리산에서 전국에서 가장 작은 방사 농장을 일구는 미지님의 이야기, 달걀이 식탁에 오르기까지의 이야기를 나누어요.</p>
+  <dl class="info">
+    <div><dt>날짜</dt><dd>2027년 1월 30일(토)</dd></div>
+    <div><dt>시간</dt><dd>저녁 6시 30분 – 8시 30분</dd></div>
+    <div><dt>장소</dt><dd>잇는식당<small>서울 서대문구 가재울로4길 39 1층</small></dd></div>
+    <div><dt>참가비</dt><dd>45,000원<small>저녁식사와 1번란 달걀 10구 포함</small></dd></div>
+  </dl>
+  <p class="seats" id="seats"></p>
+  <div class="apart"><b>설문 답과 신청은 따로 저장합니다</b>설문 답에는 이름·연락처·답한 시각을 남기지 않습니다. 그래서 신청한 사람이 설문에 어떻게 답했는지 알 수 없어요.</div>
+
+  <div id="ask" hidden>
+    <button type="button" class="cta" id="open">잇는저녁 신청하기</button>
+    <button type="button" class="cta ghost" id="skip">신청하지 않고 넘어가기</button>
+  </div>
+
+  <form id="form" novalidate hidden>
+    <h3>신청하기</h3>
+    <label class="f">
+      <span>이름</span>
+      <input class="inp" id="name" autocomplete="name" maxlength="30" placeholder="신청하는 분 이름">
+    </label>
+    <div class="f">
+      <span>인원 <small>본인 포함 · 동반 1명까지</small></span>
+      <div class="cnt">
+        <button type="button" id="minus" aria-label="한 명 빼기">−</button>
+        <output id="cnt">1명</output>
+        <button type="button" id="plus" aria-label="한 명 더하기">+</button>
+      </div>
+      <p class="fhint" id="fhint"></p>
+    </div>
+    <label class="f">
+      <span>연락처</span>
+      <input class="inp" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+    </label>
+    <label class="f">
+      <span>김미지 농부에게 묻고 싶은 것 <small>선택</small></span>
+      <textarea class="inp ta" id="note" maxlength="300" placeholder="궁금한 것을 적어 주세요"></textarea>
+    </label>
+    <label class="agree">
+      <input type="checkbox" id="agree">
+      <span>신청 확인과 안내 연락을 위해 이름과 연락처를 받는 데 동의합니다.</span>
+    </label>
+    <p class="err" id="err" hidden></p>
+    <button class="cta" id="submit" type="submit" disabled>신청하기</button>
+    <button type="button" class="cta ghost" id="skip2">신청하지 않고 넘어가기</button>
+  </form>
+
+  <p class="closed" id="closed" hidden></p>
+  <div class="sdone" id="done" hidden>
+    <h3>신청했습니다</h3>
+    <div class="sum" id="sum"></div>
+    <p>참가비 결제 방법은 남긴 연락처로 잇는식당이 안내합니다.</p>
+    <p>신청을 바꾸거나 취소하려면 잇는식당에 알려 주세요.</p>
+  </div>
+  <button type="button" class="cta" id="after" hidden>다음</button>
+</section>
+
+<!-- 마지막: 재료를 기른 사람들 -->
 <section class="screen" id="s-end" aria-label="마침">
   <p class="eyebrow">잇는식당 × 경남 함양</p>
   <h2 id="endtitle">고맙습니다.<br><em>답을 잘 받았어요</em></h2>
@@ -234,17 +331,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <small id="tallynote"></small>
   </div>
-
-  <a class="supper" id="supper" href="itneun-supper.html?src=survey">
-    <img src="itneun-img/supper-01.jpg" alt="잇는저녁 No.01 포스터. 청미래농장 김미지 농부, 2027년 1월 30일 토요일 18시 30분부터 20시 30분" width="900" height="1125">
-    <span class="sbody">
-      <span class="pick" id="pick" hidden>방금 고른 저녁 식사가 1월 30일에 열려요</span>
-      <small>잇는저녁 첫 번째</small>
-      <b>청미래농장 김미지 농부와<br>함께하는 저녁</b>
-      <span class="when">1월 30일(토) 저녁 6시 30분 · 잇는식당<br>저녁식사와 1번란 달걀 10구 포함 45,000원</span>
-      <span class="cta">잇는저녁 신청하기</span>
-    </span>
-  </a>
 
   <h3>잇는식당 식탁의 재료를 기른 사람들</h3>
   <p class="hint">카드를 누르면 뒤집혀요</p>
@@ -269,8 +355,10 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     </button>
   </div>
 
-  <a class="cta ghost" href="hamyang-jam.html?src=survey" style="margin-top:22px">양파잼 이야기 읽기</a>
-  <a class="cta ghost" href="https://smartstore.naver.com/it-neun">잇는식당 스마트스토어</a>
+  <div class="links">
+    <a class="cta ghost" id="suplink" href="itneun-supper.html?src=survey" hidden>잇는저녁 1월 30일 신청하기</a>
+    <a class="cta ghost" href="https://smartstore.naver.com/it-neun">잇는식당 스마트스토어</a>
+  </div>
   <button type="button" class="again" id="again" hidden>다른 사람이 이어서 답하기</button>
 </section>
 
@@ -280,42 +368,39 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <script>
 (function(){
   /* ── 설정 ── */
-  var API = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
-  var KEY = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
+  var API  = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
+  var KEY  = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
+  var SLOT = '2027-01-30-1830';       // 잇는저녁 1월 30일 (itneun_reserve_slot)
+  var MAXP = 2;                       // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
   var DONE_KEY = 'itneun_hy_done';
 
   var $ = function(id){ return document.getElementById(id); };
-  var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-end'];
+  var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-supper','s-end'];
   var fill = $('fill'), back = $('back'), count = $('count');
   var cur = 's-cover';
+  var SRC = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || null;
+  var S = { src:SRC, did:null, visited:null, recall:null, done:null, want:null, finished:true };
+  var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
 
-  function uuid(){
-    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
-          var r = Math.random()*16|0; return (c==='x' ? r : (r&0x3|0x8)).toString(16);
-        });
+  /* ── 설문 답 저장 ──
+     신청 정보(이름·연락처)와 맞춰 볼 수 없도록, 설문 답에는 세션 정보도 화면별 시각도 넣지 않고
+     보낸 날짜(한국 시간 0시)만 남긴다. 다섯 질문을 모두 답한 뒤 한 번에 넣는다. */
+  function kstDay(){
+    var day = 86400000, off = 9*3600000;
+    return new Date(Math.floor((Date.now()+off)/day)*day - off).toISOString();
   }
-  var qs = new URLSearchParams(location.search);
-  var S = { sid: uuid(), src: (qs.get('src')||'').toLowerCase() || null,
-            did:null, visited:null, recall:null, done:null, want:null,
-            finished:false, steps:{} };
-
-  /* ── 저장: 처음 한 번 넣고, 그다음부터는 sid로 고친다 (hamyang_popup과 같은 방식) ── */
-  var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY,
-               'Content-Type':'application/json', 'Prefer':'return=minimal' };
-  var inserted = false, chain = Promise.resolve(true);
-  function save(){
-    var body = JSON.stringify(S);
-    chain = chain.then(function(){
-      var req = inserted
-        ? fetch(API+'itneun_hamyang?sid=eq.'+encodeURIComponent(S.sid), { method:'PATCH', headers:HEAD, body:body, keepalive:true })
-        : fetch(API+'itneun_hamyang', { method:'POST', headers:HEAD, body:body, keepalive:true });
-      return req.then(function(r){ if(r.ok){ inserted = true; } return r.ok; })
-                .catch(function(){ return false; });
-    });
-    return chain;
+  function saveSurvey(){
+    var body = { created_at: kstDay() }, k;
+    for(k in S){ body[k] = S[k]; }
+    return fetch(API+'itneun_hamyang', { method:'POST', keepalive:true,
+        headers:{ 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json', 'Prefer':'return=minimal' },
+        body: JSON.stringify(body) })
+      .then(function(r){ return r.ok; })
+      .catch(function(){ return false; });
   }
-  function stamp(k){ if(!S.steps[k]){ S.steps[k] = new Date().toISOString(); } }
+  function remember(signed){
+    try{ localStorage.setItem(DONE_KEY, JSON.stringify({ at:Date.now(), signed:!!signed })); }catch(e){}
+  }
 
   /* ── 화면 넘기기 ── */
   function go(id, rev){
@@ -329,7 +414,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     fill.style.width = (i / (ORDER.length-1) * 100) + '%';
     count.textContent = (i >= 1 && i <= 5) ? (i + ' / 5') : '';
     back.hidden = !(i >= 2 && i <= 5);
-    stamp(id.replace('s-',''));
   }
   back.addEventListener('click', function(){
     var i = ORDER.indexOf(cur);
@@ -342,21 +426,19 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     for(var i=0;i<on.length;i++){ v.push(on[i].getAttribute('data-v')); }
     return v;
   }
-  var groups = document.querySelectorAll('[data-q]');
-  Array.prototype.forEach.call(groups, function(g){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function(g){
     var key = g.getAttribute('data-q'), multi = g.hasAttribute('data-multi');
-    var screen = g.closest('.screen');
-    var next = screen.querySelector('[data-next], #send');
+    var next = g.closest('.screen').querySelector('[data-next], #send');
     g.addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('[data-v]') : null;
       if(!b){ return; }
       var was = b.getAttribute('aria-pressed') === 'true';
-      var all = g.querySelectorAll('[data-v]');
+      var all = g.querySelectorAll('[data-v]'), i;
       if(!multi){
-        for(var i=0;i<all.length;i++){ all[i].setAttribute('aria-pressed','false'); }
+        for(i=0;i<all.length;i++){ all[i].setAttribute('aria-pressed','false'); }
         b.setAttribute('aria-pressed','true');
       }else if(b.hasAttribute('data-none')){
-        for(var j=0;j<all.length;j++){ all[j].setAttribute('aria-pressed','false'); }
+        for(i=0;i<all.length;i++){ all[i].setAttribute('aria-pressed','false'); }
         b.setAttribute('aria-pressed', was ? 'false' : 'true');
       }else{
         var none = g.querySelector('[data-none]');
@@ -370,58 +452,149 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
       /* 하나만 고르는 질문은 고르면 바로 넘어간다 */
       if(!multi && v.length){
         var here = cur;
-        setTimeout(function(){ if(cur === here){ save(); go(ORDER[ORDER.indexOf(cur)+1]); } }, 380);
+        setTimeout(function(){ if(cur === here){ go(ORDER[ORDER.indexOf(cur)+1]); } }, 380);
       }
     });
   });
-
-  /* 다음 버튼 — 답을 저장하고 넘어간다 */
   $('deck').addEventListener('click', function(e){
     var t = e.target.closest ? e.target.closest('[data-next]') : null;
     if(!t || t.disabled){ return; }
-    save();
     go(ORDER[ORDER.indexOf(cur)+1]);
   });
   $('start').addEventListener('click', function(){ go('s-q1'); });
 
-  /* 보내기 */
+  /* 다섯 번째 질문 다음 — 설문 답을 보내고 잇는저녁 화면으로 간다 */
   var send = $('send');
   send.addEventListener('click', function(){
     if(send.disabled){ return; }
     send.disabled = true; send.textContent = '보내는 중…';
     $('sendmsg').textContent = '';
-    S.finished = true; stamp('end');
-    save().then(function(ok){
+    saveSurvey().then(function(ok){
+      send.disabled = false; send.textContent = '다음';
       if(!ok){
-        S.finished = false; delete S.steps.end;
-        send.disabled = false; send.textContent = '보내기';
         $('sendmsg').textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요. 고른 답은 그대로 있어요.';
         return;
       }
-      try{ localStorage.setItem(DONE_KEY, JSON.stringify({ at:Date.now(), want:S.want })); }catch(e){}
-      showEnd(S.want, false);
+      remember(false);
+      if(S.want && S.want.split(',').indexOf('supper') >= 0){ $('pick').hidden = false; }
+      go('s-supper');
+      loadSlot();
     });
   });
 
+  /* ── 잇는저녁 신청 (설문 답과 다른 표에 저장한다: itneun_reserve · itneun_supper_create) ── */
+  var left = null, n = 1, busy = false, signed = false;
+  function shut(text){
+    $('ask').hidden = true; $('form').hidden = true;
+    $('closed').textContent = text; $('closed').hidden = false;
+    $('after').hidden = false;
+  }
+  function loadSlot(){
+    return fetch(API+'itneun_reserve_slots?id=eq.'+SLOT+'&select=id,cap,is_open,seats_left', { headers:HEAD })
+      .then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); })
+      .then(function(rows){
+        var s = rows[0];
+        if(!s){ shut('지금은 신청을 받고 있지 않습니다.'); return; }
+        left = s.seats_left;
+        if(!s.is_open || left < 1){ $('seats').textContent = ''; shut('신청을 마감했습니다.'); return; }
+        $('seats').innerHTML = '남은 자리 <b>'+left+'석</b>';
+        if($('form').hidden){ $('ask').hidden = false; }
+        paint();
+      })
+      .catch(function(){ shut('남은 자리를 불러오지 못했습니다.'); });
+  }
+  function maxN(){ return Math.max(1, Math.min(MAXP, left == null ? MAXP : left)); }
+  function paint(){
+    if(n > maxN()){ n = maxN(); }
+    $('cnt').value = n+'명';
+    $('minus').disabled = n <= 1;
+    $('plus').disabled = n >= maxN();
+    $('fhint').textContent = (left != null && left < MAXP && n >= left) ? '자리가 '+left+'석 남았습니다.' : '';
+    check();
+  }
+  $('minus').onclick = function(){ n--; paint(); };
+  $('plus').onclick  = function(){ n++; paint(); };
+  function digits(){ return $('phone').value.replace(/\D/g,''); }
+  $('phone').addEventListener('input', function(e){
+    var d = digits().slice(0,11);
+    e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0,3)+'-'+d.slice(3)
+      : d.slice(0,3)+'-'+d.slice(3, d.length-4)+'-'+d.slice(-4);
+    check();
+  });
+  $('name').addEventListener('input', check);
+  $('agree').addEventListener('change', check);
+  function check(){
+    var ok = $('name').value.trim() && /^01\d{8,9}$/.test(digits()) && $('agree').checked;
+    $('submit').disabled = !ok || busy;
+  }
+  function err(msg){ $('err').textContent = msg || ''; $('err').hidden = !msg; }
+
+  $('open').addEventListener('click', function(){
+    $('ask').hidden = true; $('form').hidden = false;
+    $('form').scrollIntoView({ block:'start', behavior:'smooth' });
+  });
+  function leave(){ showEnd(false, signed); }
+  $('skip').addEventListener('click', leave);
+  $('skip2').addEventListener('click', leave);
+  $('after').addEventListener('click', leave);
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if($('submit').disabled){ return; }
+    busy = true; check(); err('');
+    $('submit').textContent = '신청하는 중…';
+    var name = $('name').value.trim();
+    fetch(API+'rpc/itneun_supper_create', { method:'POST', headers:HEAD,
+      body: JSON.stringify({ p_name:name, p_companions:n-1, p_phone:digits(), p_note:$('note').value.trim() || null, p_src:SRC }) })
+      .then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); })
+      .then(function(d){
+        busy = false; $('submit').textContent = '신청하기';
+        if(!d || !d.ok){
+          var why = d && d.error;
+          if(why === 'full'){ left = d.seats_left; if(left < 1){ loadSlot(); } else { err('남은 자리가 '+left+'석이라 '+n+'명은 신청할 수 없습니다. 인원을 줄여 주세요.'); paint(); } }
+          else if(why === 'closed'){ loadSlot(); }
+          else if(why === 'dup'){ err('이 연락처로 이미 신청했습니다.'); }
+          else if(why === 'bad_phone'){ err('연락처를 다시 확인해 주세요.'); }
+          else if(why === 'bad_name'){ err('이름을 다시 확인해 주세요.'); }
+          else if(why === 'bad_qty'){ err('동반 1명까지 신청할 수 있습니다.'); }
+          else { err('신청을 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
+          check(); return;
+        }
+        signed = true; remember(true);
+        $('form').hidden = true; $('ask').hidden = true; $('seats').textContent = '';
+        $('sum').innerHTML =
+          '<div><span>이름</span><span></span></div>'+
+          '<div><span>인원</span><span>'+n+'명</span></div>'+
+          '<div><span>일시</span><span>1월 30일(토) 저녁 6시 30분</span></div>';
+        $('sum').querySelector('span + span').textContent = name;
+        $('done').hidden = false; $('after').hidden = false;
+        $('done').scrollIntoView({ block:'center', behavior:'smooth' });
+      })
+      .catch(function(){
+        busy = false; $('submit').textContent = '신청하기';
+        err('신청을 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); check();
+      });
+  });
+
   /* ── 마지막 화면 ── */
-  function showEnd(want, returning){
+  function showEnd(returning, didSign){
     if(returning){
       $('endtitle').innerHTML = '이미 답해 주셨어요.<br><em>고맙습니다</em>';
       $('again').hidden = false;
+      if(!didSign){ $('suplink').hidden = false; }
     }
-    if(want && want.split(',').indexOf('supper') >= 0){ $('pick').hidden = false; }
     go('s-end');
     back.hidden = true;
-    fetch(API+'itneun_hamyang_public?select=visited,src&finished=is.true', { headers:{ 'apikey':KEY, 'Authorization':'Bearer '+KEY } })
+    fetch(API+'itneun_hamyang_public?select=visited,src&finished=is.true', { headers:HEAD })
       .then(function(r){ return r.ok ? r.json() : []; })
       .then(function(rows){
         rows = rows.filter(function(r){ return r.src !== 'test'; });
-        var n = rows.length, never = rows.filter(function(r){ return r.visited === 'none'; }).length;
-        if(n < 5){ return; }
-        $('tallytext').innerHTML = '지금까지 <b>'+n+'명</b>이 답했어요. 그 가운데 <b>'+never+'명</b>은 함양에 아직 가본 적이 없어요.';
-        $('tallynote').textContent = '함양에 가본 적 없는 사람 '+Math.round(never/n*100)+'%';
+        var total = rows.length, never = rows.filter(function(r){ return r.visited === 'none'; }).length;
+        if(total < 5){ return; }
+        $('tallytext').innerHTML = '지금까지 <b>'+total+'명</b>이 답했어요. 그 가운데 <b>'+never+'명</b>은 함양에 아직 가본 적이 없어요.';
+        $('tallynote').textContent = '함양에 가본 적 없는 사람 '+Math.round(never/total*100)+'%';
         $('tally').hidden = false;
-        setTimeout(function(){ $('meter').style.width = (never/n*100)+'%'; }, 120);
+        setTimeout(function(){ $('meter').style.width = (never/total*100)+'%'; }, 120);
       }).catch(function(){});
   }
   $('again').addEventListener('click', function(){
@@ -432,18 +605,18 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   /* 생산자 카드 뒤집기 — 옆으로 선 순간에 앞뒤를 바꿔 끼운다 */
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   Array.prototype.forEach.call(document.querySelectorAll('.pcard'), function(c){
-    var busy = false;
+    var lock = false;
     c.addEventListener('click', function(){
-      if(busy){ return; }
+      if(lock){ return; }
       function swap(){
         var f = c.classList.toggle('flipped');
         c.setAttribute('aria-pressed', f ? 'true' : 'false');
       }
       if(still){ swap(); return; }
-      busy = true;
+      lock = true;
       c.classList.add('turn');
       setTimeout(function(){ swap(); c.classList.remove('turn'); }, 170);
-      setTimeout(function(){ busy = false; }, 360);
+      setTimeout(function(){ lock = false; }, 360);
     });
   });
 
@@ -451,8 +624,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   var doneBefore = null;
   try{ doneBefore = JSON.parse(localStorage.getItem(DONE_KEY) || 'null'); }catch(e){}
   $('s-cover').classList.add('on');
-  stamp('cover');
-  if(doneBefore){ showEnd(doneBefore.want, true); }
+  if(doneBefore){ showEnd(true, !!doneBefore.signed); }
 })();
 </script>
 </body>

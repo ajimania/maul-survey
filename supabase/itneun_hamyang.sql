@@ -164,5 +164,20 @@ end $$;
 revoke all on function public.itneun_reserve_admin(text, text, text) from public;
 grant execute on function public.itneun_reserve_admin(text, text, text) to anon, authenticated;
 
+-- 6) 설문 답에는 보낸 날짜까지만 남깁니다
+--    잇는저녁 신청(이름·연락처)과 시각으로 맞춰 볼 수 없게 하려는 것입니다.
+--    웹페이지가 날짜(한국 시간 0시)만 보내고 세션 정보·화면별 시각은 보내지 않습니다.
+--    표의 기본값도 같게 맞추고, 그 전에 들어온 답에 남은 시각·세션 정보를 지웁니다.
+alter table public.itneun_hamyang
+  alter column created_at set default (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul');
+
+update public.itneun_hamyang
+   set created_at = date_trunc('day', created_at at time zone 'Asia/Seoul') at time zone 'Asia/Seoul',
+       sid = null,
+       steps = null
+ where sid is not null
+    or steps is not null
+    or created_at <> date_trunc('day', created_at at time zone 'Asia/Seoul') at time zone 'Asia/Seoul';
+
 -- 저장 동작을 확인하려고 남긴 점검용 응답을 지우려면 아래 줄을 실행하세요.
 -- delete from public.itneun_hamyang where src = 'test';

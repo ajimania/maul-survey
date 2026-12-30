@@ -61,7 +61,7 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.8px;}
 <body>
 <div class="wrap">
   <h1>잇는식당과 함양 · 응답 결과</h1>
-  <p class="sub">다섯 문항 설문(<a href="itneun-hamyang.html?src=test" target="_blank" rel="noopener">페이지 열기</a>)에 끝까지 답한 사람만 셉니다. 주소 뒤에 <b>?src=test</b>를 붙여 남긴 응답은 빼고 셉니다. 날짜는 한국 시간 기준입니다.</p>
+  <p class="sub">다섯 문항 설문(<a href="itneun-hamyang.html?src=test" target="_blank" rel="noopener">페이지 열기</a>)에 다섯 질문을 모두 답한 사람을 셉니다. 답에는 보낸 날짜만 남고 시각은 남지 않습니다. 주소 뒤에 <b>?src=test</b>를 붙여 남긴 응답은 빼고 셉니다. 날짜는 한국 시간 기준입니다.</p>
   <p class="stamp" id="stamp"></p>
   <div class="tools">
     <button class="btn" id="copy">문장 복사</button>
@@ -121,8 +121,7 @@ function render(all){
 
   if(!n){
     LINES = [];
-    $('out').innerHTML = `<div class="card"><h2>아직 끝까지 답한 사람이 없습니다</h2>
-      <p class="note">첫 답을 남긴 사람 ${rows.length}명</p></div>`;
+    $('out').innerHTML = `<div class="card"><h2>아직 답한 사람이 없습니다</h2></div>`;
     return;
   }
 
@@ -172,9 +171,7 @@ function render(all){
     <div class="card">
       <h2>응답</h2>
       <div class="nums">
-        <div class="num"><div class="k">끝까지 답한 사람</div><div class="v">${n}<span>명</span></div></div>
-        <div class="num"><div class="k">첫 답을 남긴 사람</div><div class="v">${rows.length}<span>명</span></div></div>
-        <div class="num"><div class="k">끝까지 간 비율</div><div class="v">${pct(n, rows.length)}<span>%</span></div></div>
+        <div class="num"><div class="k">답한 사람</div><div class="v">${n}<span>명</span></div></div>
       </div>
     </div>
     <div class="card">
