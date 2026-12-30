@@ -58,6 +58,7 @@ form{margin:30px 0 0}
 .cta[disabled]{background:#CFC7BA;cursor:default}
 .cta.ghost{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .closed{margin:30px 0 0;padding:20px 18px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;font-size:15px;font-weight:600;text-align:center}
+.fnote{display:block;margin:6px 0 0;font-size:13px;color:var(--muted)}
 .done{margin:30px 0 0;padding:26px 20px 22px;background:var(--green-soft);border-radius:3px}
 .done h2{margin-bottom:12px}
 .sum{margin:0 0 14px;border-top:1px solid rgba(92,107,63,.25)}
@@ -105,12 +106,17 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
         <input class="in" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
       </label>
       <label class="f">
+        <span>메일 주소</span>
+        <input class="in" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com">
+        <small class="fnote">신청이 되면 이 주소로 안내 메일을 보냅니다.</small>
+      </label>
+      <label class="f">
         <span>김미지 농부에게 묻고 싶은 것 <small>선택</small></span>
         <textarea class="in ta" id="note" maxlength="300" placeholder="궁금한 것을 적어 주세요"></textarea>
       </label>
       <label class="agree">
         <input type="checkbox" id="agree">
-        <span>신청 확인과 안내 연락을 위해 이름과 연락처를 받는 데 동의합니다.</span>
+        <span>신청 확인과 안내 연락을 위해 이름, 연락처, 메일 주소를 받는 데 동의합니다.</span>
       </label>
       <p class="err" id="err" hidden></p>
       <button class="cta" id="submit" type="submit" disabled>신청하기</button>
@@ -122,7 +128,8 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
       <h2>신청했습니다</h2>
       <div class="sum" id="sum"></div>
       <p>참가비 결제 방법은 남긴 연락처로 잇는식당이 안내합니다.</p>
-      <p>신청을 바꾸거나 취소하려면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 메일을 보내 주세요.</p>
+      <p><b id="mailto"></b>로 안내 메일을 보냅니다. 신청을 바꾸거나 취소하려면 그 메일에 답장해 주세요.</p>
+      <p>메일이 오지 않으면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 알려 주세요.</p>
     </div>
 
     <footer>잇는식당 × 경남 함양</footer>
@@ -135,6 +142,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
      명단은 itneun-reserve-admin.html 에서 본다. */
   var API  = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
   var KEY  = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
+  var MAIL_URL = '';                      // 안내 메일 스크립트의 웹 앱 주소
   var SLOT = '2027-01-30-1830';
   var MAXP = 2;                           // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
   var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
@@ -186,12 +194,21 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     check();
   });
   $('name').addEventListener('input', check);
+  $('mail').addEventListener('input', check);
+  function mail(){ return $('mail').value.trim(); }
   $('agree').addEventListener('change', check);
   function check(){
-    var ok = $('name').value.trim() && /^01\d{8,9}$/.test(digits()) && $('agree').checked;
+    var ok = $('name').value.trim() && /^01\d{8,9}$/.test(digits()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail()) && $('agree').checked;
     $('submit').disabled = !ok || busy;
   }
   function err(msg){ $('err').textContent = msg || ''; $('err').hidden = !msg; }
+
+  /* 안내 메일 — 메일 스크립트(apps-script/itneun-supper-mail.gs)에 신청별 열쇠만 보낸다.
+     이름과 주소는 스크립트가 그 열쇠로 표에서 읽고, 열쇠 하나로 한 통만 보낸다. */
+  function sendMail(key){
+    if(!MAIL_URL || !key){ return; }
+    fetch(MAIL_URL, { method:'POST', mode:'no-cors', keepalive:true, headers:{ 'Content-Type':'text/plain' }, body:key }).catch(function(){});
+  }
 
   $('form').addEventListener('submit', function(e){
     e.preventDefault();
@@ -200,7 +217,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     $('submit').textContent = '신청하는 중…';
     var name = $('name').value.trim();
     fetch(API+'rpc/itneun_supper_create', { method:'POST', headers:HEAD,
-      body: JSON.stringify({ p_name:name, p_companions:n-1, p_phone:digits(), p_note:$('note').value.trim() || null, p_src:SRC }) })
+      body: JSON.stringify({ p_name:name, p_companions:n-1, p_phone:digits(), p_email:mail(), p_note:$('note').value.trim() || null, p_src:SRC }) })
       .then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); })
       .then(function(d){
         busy = false; $('submit').textContent = '신청하기';
@@ -210,12 +227,15 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
           else if(why === 'closed'){ loadSlot(); }
           else if(why === 'dup'){ err('이 연락처로 이미 신청했습니다.'); }
           else if(why === 'bad_phone'){ err('연락처를 다시 확인해 주세요.'); }
+          else if(why === 'bad_email'){ err('메일 주소를 다시 확인해 주세요.'); }
           else if(why === 'bad_name'){ err('이름을 다시 확인해 주세요.'); }
           else if(why === 'bad_qty'){ err('동반 1명까지 신청할 수 있습니다.'); }
           else { err('신청을 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
           check(); return;
         }
         $('form').hidden = true; $('seats').textContent = '';
+        sendMail(d.mail_key);
+        $('mailto').textContent = mail();
         $('sum').innerHTML =
           '<div><span>이름</span><span></span></div>'+
           '<div><span>인원</span><span>'+n+'명</span></div>'+

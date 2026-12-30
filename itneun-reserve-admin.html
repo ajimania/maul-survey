@@ -107,7 +107,7 @@ function render(d){
       ${rows.length ? rows.map(r => `<div class="row${r.status === 'canceled' ? ' cx' : ''}">
         <div class="p">${1 + r.companions}</div>
         <div class="w"><b>${esc(r.name)}${r.companions ? `<small>외 ${r.companions}명</small>` : ''}</b>
-          <a href="tel:${r.phone}">${tel(r.phone)}</a><span>${when(r.created_at)} 예약${r.status === 'canceled' ? ' · 취소됨' : ''}</span>${r.note ? `<span class="q">질문: ${esc(r.note)}</span>` : ''}</div>
+          <a href="tel:${r.phone}">${tel(r.phone)}</a><span>${when(r.created_at)} 예약${r.status === 'canceled' ? ' · 취소됨' : ''}</span>${r.email ? `<span>${esc(r.email)} · ${r.mail_sent_at ? '안내 메일 보냄' : '안내 메일 못 보냄'}</span>` : ''}${r.note ? `<span class="q">질문: ${esc(r.note)}</span>` : ''}</div>
         <button class="x" data-act="${r.status === 'canceled' ? 'restore' : 'cancel'}" data-id="${r.id}" data-name="${esc(r.name)}">${r.status === 'canceled' ? '되돌리기' : '취소'}</button>
       </div>`).join('') : '<div class="empty">아직 예약이 없습니다.</div>'}
     </div>`;
