@@ -89,7 +89,7 @@ const Q = {
   done:    { title:'4. 잇는식당을 알고 나서 해본 것이 있나요', multi:true,
              opts:[['read','재료가 어디서 왔는지 읽어봤어요'],['talk','주변에 함양이나 농부 이야기를 했어요'],['gift','함양 것을 선물했어요'],['search','함양을 찾아봤어요'],['none','없어요']] },
   want:    { title:'5. 앞으로 해보고 싶은 것이 있나요', multi:true,
-             opts:[['supper','농부와 함께하는 저녁 식사'],['trip','함양 1박 2일'],['box','함양 식재료를 집에서 받아보기'],['none','없어요']] },
+             opts:[['supper','농부와 함께하는 저녁 식사'],['trip','함양을 알아가는 여행'],['box','함양 식재료를 집에서 받아보기'],['none','없어요']] },
 };
 const SRC = { table:'식당 테이블 QR', jam:'양파잼 구매자', link:'링크 공유', insta:'인스타그램' };
 const has = (r, k, v) => (r[k] || '').split(',').includes(v);
@@ -135,7 +135,7 @@ function render(all){
   LINES = [
     `응답자 ${n}명 가운데 ${never.length}명은 함양에 가본 적이 없습니다.`,
     `그 ${never.length}명 가운데 ${neverRecall.length}명이 지금 함양 하면 양파·우리밀·달걀·농부 가운데 하나 이상을 떠올립니다.`,
-    `응답자 ${n}명 가운데 ${talk}명이 주변에 함양이나 농부 이야기를 했고, ${trip}명이 함양 1박 2일을 해보고 싶다고 답했습니다.`,
+    `응답자 ${n}명 가운데 ${talk}명이 주변에 함양이나 농부 이야기를 했고, ${trip}명이 함양을 알아가는 여행을 해보고 싶다고 답했습니다.`,
     `${supper}명이 농부와 함께하는 저녁 식사를 해보고 싶다고 답했습니다.`,
     `잇는식당을 알고 나서 한 가지 이상을 해본 사람은 ${doneAny}명입니다.`,
   ];
@@ -184,7 +184,7 @@ function render(all){
       <h2>무엇을 해본 사람이 어떻게 답했나</h2>
       <p class="note">한 사람이 여러 줄에 들어갈 수 있습니다. '떠올림'은 양파·우리밀·달걀·농부 가운데 하나 이상을 고른 사람입니다.</p>
       <div class="scroll"><table class="tbl">
-        <tr><th>해본 것</th><th>응답</th><th>함양에 가본 적 없음</th><th>떠올림</th><th>이야기함</th><th>저녁 식사</th><th>1박 2일</th></tr>
+        <tr><th>해본 것</th><th>응답</th><th>함양에 가본 적 없음</th><th>떠올림</th><th>이야기함</th><th>저녁 식사</th><th>함양 여행</th></tr>
         ${cross}
       </table></div>
     </div>
