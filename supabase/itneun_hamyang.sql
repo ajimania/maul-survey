@@ -1,4 +1,4 @@
--- 잇는식당과 함양 · 다섯 가지 질문 (itneun-hamyang.html · itneun-hamyang-stats.html)
+-- 잇는식당과 함양 · 일곱 가지 질문 (itneun-hamyang.html · itneun-hamyang-stats.html)
 -- 여러 번 실행해도 안전 (idempotent). Supabase SQL Editor에 전체 붙여넣고 실행하세요.
 --
 -- 이름·연락처는 받지 않습니다. 저장 방식은 hamyang_popup과 같습니다
@@ -14,11 +14,14 @@ create table if not exists public.itneun_hamyang (
 alter table public.itneun_hamyang add column if not exists sid      text;    -- 익명 세션 ID
 alter table public.itneun_hamyang add column if not exists src      text;    -- table | jam | link | insta | (직접) · test는 집계에서 뺀다
 
-alter table public.itneun_hamyang add column if not exists did      text;    -- ① 해본 것(쉼표)      meal,jam,shelf,popup
-alter table public.itneun_hamyang add column if not exists visited  text;    -- ② 함양 가본 적        live | trip | pass | none
-alter table public.itneun_hamyang add column if not exists recall   text;    -- ③ 떠오르는 것(쉼표)  onion,wheat,egg,farmer,jirisan,none
-alter table public.itneun_hamyang add column if not exists done     text;    -- ④ 알고 나서 한 것(쉼표) read,talk,gift,search,none
-alter table public.itneun_hamyang add column if not exists want     text;    -- ⑤ 해보고 싶은 것(쉼표) supper,trip,box,none
+alter table public.itneun_hamyang add column if not exists did      text;    -- ① 해본 것(쉼표)          meal,jam,shelf,popup
+alter table public.itneun_hamyang add column if not exists visited  text;    -- ② 만나기 전 가본 적       live | trip | pass | none
+alter table public.itneun_hamyang add column if not exists known    text;    -- ③ 만나기 전 알던 정도     new | name | some | place | well
+alter table public.itneun_hamyang add column if not exists recall   text;    -- ④ 떠오르는 것(쉼표)       onion,wheat,egg,farmer,jirisan,other,none
+alter table public.itneun_hamyang add column if not exists interest text;    -- ⑤ 관심의 변화             up2 | up1 | same | down1 | down2
+alter table public.itneun_hamyang add column if not exists done     text;    -- ⑥ 알고 나서 한 것(쉼표)   read,talk,gift,search,food,rebuy,plan,went,none
+alter table public.itneun_hamyang add column if not exists want     text;    -- ⑦ 이어가고 싶은 것(쉼표)  supper,box,farm,trip,stay,none
+-- known 이 빈 행은 다섯 문항일 때(2026년 12월 31일까지) 들어온 답입니다.
 
 alter table public.itneun_hamyang add column if not exists finished boolean default false;
 alter table public.itneun_hamyang add column if not exists steps    jsonb;   -- 화면별 도달 시각
@@ -56,7 +59,7 @@ create policy "anon can match own row" on public.itneun_hamyang
 drop view if exists public.itneun_hamyang_public;
 create or replace view public.itneun_hamyang_public
 with (security_invoker = off) as
-  select id, created_at, src, did, visited, recall, done, want, finished, steps
+  select id, created_at, src, did, visited, recall, done, want, finished, steps, known, interest
     from public.itneun_hamyang;
 
 grant select on public.itneun_hamyang_public to anon;

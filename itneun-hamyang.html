@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>잇는식당과 함양 — 다섯 가지 질문</title>
-<meta name="claude:search" content="잇는식당에서 식사를 했거나 양파잼을 먹어 본 사람에게 묻는 다섯 문항 설문 페이지입니다. 사진 타일을 눌러 답하고 한 화면씩 넘어가며, 다섯 질문 뒤에 잇는저녁 1월 30일 신청 화면이 이어지고, 마지막 화면에서 응답 수와 재료를 기른 생산자 카드를 봅니다. 설문 답에는 이름·연락처·시각을 남기지 않고 신청 정보와 따로 저장합니다.">
+<title>잇는식당과 함양 — 일곱 가지 질문</title>
+<meta name="claude:search" content="잇는식당에서 식사를 했거나 양파잼을 먹어 본 사람에게 묻는 일곱 문항 설문 페이지입니다. 사진 타일을 눌러 답하고 한 화면씩 넘어가며, 일곱 질문 뒤에 잇는저녁 1월 30일 신청 화면이 이어지고, 마지막 화면에서 응답 수와 재료를 기른 생산자 카드를 봅니다. 설문 답에는 이름·연락처·시각을 남기지 않고 신청 정보와 따로 저장합니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--paper:#FAF5EA;--card:#FFFDF7;--line:#DBD2C0;--line-soft:#E8E1D2;--ink:#4A3D2E;--ink-soft:#6E6152;--muted:#857A6A;--green:#5C6B3F;--green-soft:#EDF0E4;--gold:#D9A63C;--brick:#BE4A2F}
@@ -71,6 +71,12 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 .tiles.three .tile.plain{grid-column:auto;display:flex;align-items:center}
 .tiles.three .tile.plain span{padding:30px 10px 10px}
 .tiles.three .tile.plain::after{top:6px;margin-top:0}
+.tiles.three .tile.plain.word{border-style:solid;border-color:var(--line-soft);background:var(--card)}
+.tiles.three .tile.plain.word[aria-pressed="true"]{border-color:var(--ink)}
+.tiles.three .tile.plain.word span{color:var(--ink);font-weight:700}
+.tiles.three .tile.plain.line{grid-column:1/-1}
+.tiles.three .tile.plain.line span{padding:15px 46px 15px 16px}
+.tiles.three .tile.plain.line::after{top:50%;margin-top:-11px}
 /* 다음 버튼은 화면 아래에 붙어 있다 */
 .cta.stick{position:sticky;bottom:14px;box-shadow:0 0 0 14px var(--paper),0 40px 0 14px var(--paper),0 -22px 18px 0 var(--paper)}
 
@@ -172,11 +178,11 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 표지 -->
 <section class="screen" id="s-cover" aria-label="표지">
   <p class="eyebrow">잇는식당 × 경남 함양</p>
-  <h1>잇는식당을 맛본 분께<br><em>다섯 가지를 묻습니다</em></h1>
+  <h1>잇는식당을 맛본 분께<br><em>일곱 가지를 묻습니다</em></h1>
   <img class="photo" src="itneun-img/cover.jpg" alt="잇는식당의 프렌치 어니언스프 플레이트. 달걀 위에 양파잼이 올라가 있다" width="960" height="720">
-  <p class="lead">1분이면 끝나요.</p>
+  <p class="lead">1~2분이면 끝나요.</p>
   <div class="body">
-    <p>잇는식당에서 식사를 했거나 양파잼을 먹어 본 분이면 누구나 답할 수 있어요. 사진이나 글을 눌러 고르면 됩니다.</p>
+    <p>잇는식당에서 식사를 했거나 양파잼을 먹어 본 분이면 누구나 답할 수 있어요.</p>
   </div>
   <div class="push"></div>
   <button type="button" class="cta" id="start">시작하기</button>
@@ -185,7 +191,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 1 -->
 <section class="screen" id="s-q1" aria-label="첫 번째 질문">
   <p class="step">질문 1</p>
-  <h2>잇는식당에서<br><em>무엇을 해봤나요</em></h2>
+  <h2>잇는식당에서<br><em>무엇을 해봤나요?</em></h2>
   <p class="how">해본 것을 모두 골라 주세요</p>
   <div class="tiles" data-q="did" data-multi>
     <button type="button" class="tile" data-v="meal" aria-pressed="false"><img src="itneun-img/meal.jpg" alt="" width="440" height="440"><span>식사를 했어요</span></button>
@@ -200,13 +206,13 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 2 -->
 <section class="screen" id="s-q2" aria-label="두 번째 질문">
   <p class="step">질문 2</p>
-  <h2>함양,<br><em>가본 적 있나요</em></h2>
+  <h2>잇는식당을 만나기 전,<br><em>함양에 가본 적이 있나요?</em></h2>
   <img class="photo wide" src="itneun-img/hamyang.jpg" alt="산이 겹겹이 이어진 함양의 풍경" width="880" height="512">
   <ul class="opts" data-q="visited">
-    <li><button type="button" class="opt" data-v="live" aria-pressed="false">살아봤거나 자주 가요</button></li>
+    <li><button type="button" class="opt" data-v="live" aria-pressed="false">살아봤거나 자주 갔어요</button></li>
     <li><button type="button" class="opt" data-v="trip" aria-pressed="false">여행으로 가봤어요</button></li>
     <li><button type="button" class="opt" data-v="pass" aria-pressed="false">지나가면서 봤어요</button></li>
-    <li><button type="button" class="opt" data-v="none" aria-pressed="false">아직 없어요</button></li>
+    <li><button type="button" class="opt" data-v="none" aria-pressed="false">가본 적 없었어요</button></li>
   </ul>
   <div class="push"></div>
   <button type="button" class="cta stick" data-next disabled>다음</button>
@@ -215,16 +221,14 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 3 -->
 <section class="screen" id="s-q3" aria-label="세 번째 질문">
   <p class="step">질문 3</p>
-  <h2>지금 함양 하면<br><em>무엇이 떠오르나요</em></h2>
-  <p class="how">떠오르는 것을 모두 골라 주세요</p>
-  <div class="tiles three" data-q="recall" data-multi>
-    <button type="button" class="tile" data-v="onion" aria-pressed="false"><img src="itneun-img/jam-2.jpg" alt="" width="440" height="440"><span>양파</span></button>
-    <button type="button" class="tile" data-v="wheat" aria-pressed="false"><img src="itneun-img/wheat.jpg" alt="" width="440" height="440"><span>우리밀</span></button>
-    <button type="button" class="tile" data-v="egg" aria-pressed="false"><img src="itneun-img/egg.jpg" alt="" width="440" height="440"><span>달걀</span></button>
-    <button type="button" class="tile" data-v="farmer" aria-pressed="false"><img src="itneun-img/farmer.jpg" alt="" width="440" height="440"><span>농부 얼굴이나 이름</span></button>
-    <button type="button" class="tile" data-v="jirisan" aria-pressed="false"><img src="itneun-img/jirisan.jpg" alt="" width="440" height="440"><span>지리산</span></button>
-    <button type="button" class="tile plain" data-v="none" data-none aria-pressed="false"><span>떠오르는 게 없어요</span></button>
-  </div>
+  <h2>잇는식당을 만나기 전,<br><em>함양에 대해 얼마나 알고 있었나요?</em></h2>
+  <ul class="opts" data-q="known">
+    <li><button type="button" class="opt" data-v="new" aria-pressed="false">이름도 낯설었어요</button></li>
+    <li><button type="button" class="opt" data-v="name" aria-pressed="false">이름만 들어봤어요</button></li>
+    <li><button type="button" class="opt" data-v="some" aria-pressed="false">어떤 곳인지 조금 알고 있었어요</button></li>
+    <li><button type="button" class="opt" data-v="place" aria-pressed="false">특산물이나 유명한 장소를 알고 있었어요</button></li>
+    <li><button type="button" class="opt" data-v="well" aria-pressed="false">잘 알고 있는 지역이었어요</button></li>
+  </ul>
   <div class="push"></div>
   <button type="button" class="cta stick" data-next disabled>다음</button>
 </section>
@@ -232,15 +236,17 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 4 -->
 <section class="screen" id="s-q4" aria-label="네 번째 질문">
   <p class="step">질문 4</p>
-  <h2>잇는식당을 알고 나서<br><em>해본 것이 있나요</em></h2>
-  <p class="how">해본 것을 모두 골라 주세요</p>
-  <ul class="opts multi" data-q="done" data-multi>
-    <li><button type="button" class="opt" data-v="read" aria-pressed="false">재료가 어디서 왔는지 읽어봤어요</button></li>
-    <li><button type="button" class="opt" data-v="talk" aria-pressed="false">주변에 함양이나 농부 이야기를 했어요</button></li>
-    <li><button type="button" class="opt" data-v="gift" aria-pressed="false">함양 것을 선물했어요</button></li>
-    <li><button type="button" class="opt" data-v="search" aria-pressed="false">함양을 찾아봤어요</button></li>
-    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">없어요</button></li>
-  </ul>
+  <h2>지금, 함양 하면<br><em>무엇이 떠오르나요?</em></h2>
+  <p class="how">떠오르는 것을 모두 골라 주세요</p>
+  <div class="tiles three" data-q="recall" data-multi>
+    <button type="button" class="tile" data-v="onion" aria-pressed="false"><img src="itneun-img/jam-2.jpg" alt="" width="440" height="440"><span>양파</span></button>
+    <button type="button" class="tile" data-v="wheat" aria-pressed="false"><img src="itneun-img/wheat.jpg" alt="" width="440" height="440"><span>우리밀</span></button>
+    <button type="button" class="tile" data-v="egg" aria-pressed="false"><img src="itneun-img/egg.jpg" alt="" width="440" height="440"><span>달걀</span></button>
+    <button type="button" class="tile" data-v="farmer" aria-pressed="false"><img src="itneun-img/farmer.jpg" alt="" width="440" height="440"><span>농부의 얼굴이나 이름</span></button>
+    <button type="button" class="tile" data-v="jirisan" aria-pressed="false"><img src="itneun-img/jirisan.jpg" alt="" width="440" height="440"><span>지리산</span></button>
+    <button type="button" class="tile plain word" data-v="other" aria-pressed="false"><span>그 밖의 다른 것</span></button>
+    <button type="button" class="tile plain line" data-v="none" data-none aria-pressed="false"><span>떠오르는 게 없어요</span></button>
+  </div>
   <div class="push"></div>
   <button type="button" class="cta stick" data-next disabled>다음</button>
 </section>
@@ -248,13 +254,50 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 <!-- 5 -->
 <section class="screen" id="s-q5" aria-label="다섯 번째 질문">
   <p class="step">질문 5</p>
-  <h2>앞으로<br><em>해보고 싶은 것이 있나요</em></h2>
-  <p class="how">해보고 싶은 것을 모두 골라 주세요</p>
+  <h2>잇는식당을 경험한 뒤,<br><em>함양에 대한 관심은 어떻게 달라졌나요?</em></h2>
+  <ul class="opts" data-q="interest">
+    <li><button type="button" class="opt" data-v="up2" aria-pressed="false">많이 높아졌어요</button></li>
+    <li><button type="button" class="opt" data-v="up1" aria-pressed="false">조금 높아졌어요</button></li>
+    <li><button type="button" class="opt" data-v="same" aria-pressed="false">달라지지 않았어요</button></li>
+    <li><button type="button" class="opt" data-v="down1" aria-pressed="false">조금 낮아졌어요</button></li>
+    <li><button type="button" class="opt" data-v="down2" aria-pressed="false">많이 낮아졌어요</button></li>
+  </ul>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 6 -->
+<section class="screen" id="s-q6" aria-label="여섯 번째 질문">
+  <p class="step">질문 6</p>
+  <h2>잇는식당을 알고 나서,<br><em>이런 일을 해본 적이 있나요?</em></h2>
+  <p class="how">해본 것을 모두 골라 주세요</p>
+  <ul class="opts multi" data-q="done" data-multi>
+    <li><button type="button" class="opt" data-v="read" aria-pressed="false">식재료가 어디서 왔는지 읽어봤어요</button></li>
+    <li><button type="button" class="opt" data-v="talk" aria-pressed="false">주변에 함양이나 농부 이야기를 했어요</button></li>
+    <li><button type="button" class="opt" data-v="gift" aria-pressed="false">함양의 먹거리를 선물했어요</button></li>
+    <li><button type="button" class="opt" data-v="search" aria-pressed="false">함양에 대해 더 찾아봤어요</button></li>
+    <li><button type="button" class="opt" data-v="food" aria-pressed="false">함양의 다른 먹거리를 찾아봤어요</button></li>
+    <li><button type="button" class="opt" data-v="rebuy" aria-pressed="false">함양의 상품을 다시 구매했어요</button></li>
+    <li><button type="button" class="opt" data-v="plan" aria-pressed="false">함양에 가볼 계획을 세웠어요</button></li>
+    <li><button type="button" class="opt" data-v="went" aria-pressed="false">실제로 함양에 다녀왔어요</button></li>
+    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">아직 없어요</button></li>
+  </ul>
+  <div class="push"></div>
+  <button type="button" class="cta stick" data-next disabled>다음</button>
+</section>
+
+<!-- 7 -->
+<section class="screen" id="s-q7" aria-label="일곱 번째 질문">
+  <p class="step">질문 7</p>
+  <h2>앞으로 함양과<br><em>어떤 만남을 이어가고 싶나요?</em></h2>
+  <p class="how">이어가고 싶은 것을 모두 골라 주세요</p>
   <ul class="opts multi" data-q="want" data-multi>
-    <li><button type="button" class="opt" data-v="supper" aria-pressed="false">농부와 함께하는 저녁 식사</button></li>
-    <li><button type="button" class="opt" data-v="trip" aria-pressed="false">함양을 알아가는 여행</button></li>
-    <li><button type="button" class="opt" data-v="box" aria-pressed="false">함양 식재료를 집에서 받아보기</button></li>
-    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">없어요</button></li>
+    <li><button type="button" class="opt" data-v="supper" aria-pressed="false">식재료를 기른 농부와 함께 저녁 먹기</button></li>
+    <li><button type="button" class="opt" data-v="box" aria-pressed="false">함양의 먹거리를 집에서 정기적으로 받아보기</button></li>
+    <li><button type="button" class="opt" data-v="farm" aria-pressed="false">함양의 농장과 생산 현장 방문하기</button></li>
+    <li><button type="button" class="opt" data-v="trip" aria-pressed="false">함양의 사람과 문화를 알아가는 여행하기</button></li>
+    <li><button type="button" class="opt" data-v="stay" aria-pressed="false">함양에서 며칠 살아보기</button></li>
+    <li><button type="button" class="opt none" data-v="none" data-none aria-pressed="false">아직 없어요</button></li>
   </ul>
   <p class="msg" id="sendmsg" role="status" aria-live="polite"></p>
   <div class="push"></div>
@@ -384,16 +427,17 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   var MAXP = 2;                       // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
 
   var $ = function(id){ return document.getElementById(id); };
-  var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-supper','s-end'];
+  var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-q6','s-q7','s-supper','s-end'];
+  var QN = 7;                         // 질문 수
   var fill = $('fill'), back = $('back'), count = $('count');
   var cur = 's-cover';
   var SRC = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || null;
-  var S = { src:SRC, did:null, visited:null, recall:null, done:null, want:null, finished:true };
+  var S = { src:SRC, did:null, visited:null, known:null, recall:null, interest:null, done:null, want:null, finished:true };
   var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
 
   /* ── 설문 답 저장 ──
      신청 정보(이름·연락처)와 맞춰 볼 수 없도록, 설문 답에는 세션 정보도 화면별 시각도 넣지 않고
-     보낸 날짜(한국 시간 0시)만 남긴다. 다섯 질문을 모두 답한 뒤 한 번에 넣는다. */
+     보낸 날짜(한국 시간 0시)만 남긴다. 일곱 질문을 모두 답한 뒤 한 번에 넣는다. */
   function kstDay(){
     var day = 86400000, off = 9*3600000;
     return new Date(Math.floor((Date.now()+off)/day)*day - off).toISOString();
@@ -418,12 +462,12 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     cur = id;
     var i = ORDER.indexOf(id);
     fill.style.width = (i / (ORDER.length-1) * 100) + '%';
-    count.textContent = (i >= 1 && i <= 5) ? (i + ' / 5') : '';
-    back.hidden = !(i >= 2 && i <= 5);
+    count.textContent = (i >= 1 && i <= QN) ? (i + ' / ' + QN) : '';
+    back.hidden = !(i >= 2 && i <= QN);
   }
   back.addEventListener('click', function(){
     var i = ORDER.indexOf(cur);
-    if(i >= 2 && i <= 5){ go(ORDER[i-1], true); }
+    if(i >= 2 && i <= QN){ go(ORDER[i-1], true); }
   });
 
   /* ── 선택지 ── */
@@ -464,7 +508,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   });
   $('start').addEventListener('click', function(){ go('s-q1'); });
 
-  /* 다섯 번째 질문 다음 — 설문 답을 보내고 잇는저녁 화면으로 간다 */
+  /* 일곱 번째 질문 다음 — 설문 답을 보내고 잇는저녁 화면으로 간다 */
   var send = $('send');
   send.addEventListener('click', function(){
     if(send.disabled){ return; }
@@ -599,8 +643,8 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
         rows = rows.filter(function(r){ return r.src !== 'test'; });
         var total = rows.length, never = rows.filter(function(r){ return r.visited === 'none'; }).length;
         if(total < 5){ return; }
-        $('tallytext').innerHTML = '지금까지 <b>'+total+'명</b>이 답했어요. 그 가운데 <b>'+never+'명</b>은 함양에 아직 가본 적이 없어요.';
-        $('tallynote').textContent = '함양에 가본 적 없는 사람 '+Math.round(never/total*100)+'%';
+        $('tallytext').innerHTML = '지금까지 <b>'+total+'명</b>이 답했어요. 그 가운데 <b>'+never+'명</b>은 잇는식당을 만나기 전에 함양에 가본 적이 없었어요.';
+        $('tallynote').textContent = '함양에 가본 적 없었던 사람 '+Math.round(never/total*100)+'%';
         $('tally').hidden = false;
         setTimeout(function(){ $('meter').style.width = (never/total*100)+'%'; }, 120);
       }).catch(function(){});
