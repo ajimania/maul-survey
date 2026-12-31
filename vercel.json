@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/jeju-youth.html", "destination": "/jeju-youth-ai.html", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/s", "destination": "/itneun-hamyang.html" },
+    { "source": "/d", "destination": "/itneun-supper.html" }
   ]
 }

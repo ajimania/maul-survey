@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>잇는저녁 1월 30일 신청 — 청미래농장 김미지 농부</title>
-<meta name="claude:search" content="잇는식당의 생산자 초청 저녁 식사 '잇는저녁' 첫 번째(2027년 1월 30일, 청미래농장 김미지 농부) 신청 페이지입니다. 포스터와 일시·장소·참가비를 보여 주고, 이름·인원·연락처를 받아 신청을 저장합니다. 남은 자리를 보여 주며 자리가 차면 마감으로 바뀝니다.">
+<meta name="claude:search" content="잇는식당의 생산자 초청 저녁 식사 '잇는저녁' 첫 번째(2027년 1월 30일, 청미래농장 김미지 농부) 신청 페이지입니다. 포스터와 일시·장소·참가비를 보여 주고, 잇는식당을 처음 접하는 사람에게 식당과 모임을 소개하고, 이름·인원·연락처·메일 주소를 받아 신청을 저장합니다. 남은 자리를 보여 주며 자리가 차면 마감으로 바뀝니다.">
 <meta property="og:title" content="잇는저녁 1월 30일 — 청미래농장 김미지 농부">
 <meta property="og:description" content="1월 30일(토) 저녁 6시 30분, 잇는식당. 잇는식당이 준비하는 저녁식사와 청미래농장 달걀 10구 포함 45,000원">
 <meta property="og:image" content="https://maul-survey.vercel.app/itneun-img/supper-01.jpg?v=4">
@@ -29,6 +29,10 @@ h1{margin:0 0 14px;font-size:27px;font-weight:800;line-height:1.38;letter-spacin
 h1 em{font-style:normal;color:var(--brick)}
 h2{margin:0 0 14px;font-size:19px;font-weight:800;line-height:1.45}
 p.t{margin:0 0 12px;font-size:14.5px;color:var(--ink-soft)}
+.intro{margin:26px 0 0;padding:24px 0 0;border-top:1px solid var(--line-soft)}
+.intro h2{margin:0 0 10px}
+.intro img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;margin:0 0 14px}
+.intro p + h2{margin-top:24px}
 .info{margin:20px 0 0;padding:4px 18px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px}
 .info div{display:flex;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line-soft);font-size:15px;line-height:1.6}
 .info div:last-child{border-bottom:0}
@@ -79,6 +83,14 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     <h1>청미래농장 김미지 농부와<br><em>함께하는 저녁</em></h1>
     <p class="t">함양의 생산자와 서울의 이웃이 만나는 첫 저녁에 초대합니다. 앞으로 매달 새로운 모임을 이어 갑니다.</p>
     <p class="t">지리산에서 전국에서 가장 작은 방사 농장을 일구는 미지님의 이야기, 달걀이 식탁에 오르기까지의 이야기를 나누어요.</p>
+
+    <section class="intro">
+      <h2>잇는식당은</h2>
+      <img src="itneun-img/cover.jpg" alt="잇는식당의 프렌치 어니언스프 플레이트. 달걀 위에 양파잼이 올라가 있다">
+      <p class="t">서울 남가좌동에 있는 식당입니다. 함양에서 기른 양파와 우리밀, 달걀로 음식을 만들고 그 재료를 기른 사람을 소개합니다. 김미지 농부가 기른 닭의 달걀은 데블드에그에 들어갑니다.</p>
+      <h2>잇는저녁에서는</h2>
+      <p class="t">김미지 농부와 한자리에서 저녁을 먹으면서 농장 이야기를 듣고 궁금한 것을 묻습니다. 돌아갈 때는 청미래농장 달걀 10구를 가져갑니다. 잇는식당에 처음 오는 분도 신청할 수 있습니다.</p>
+    </section>
 
     <dl class="info">
       <div><dt>날짜</dt><dd>2027년 1월 30일(토)</dd></div>
@@ -146,10 +158,10 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
   var API  = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
   var KEY  = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
   var MAIL_URL = '';                      // 안내 메일 스크립트의 웹 앱 주소
-  var SLOT = '2027-01-30-1830';
+  var SLOT = '2027-01-30-1830-page';      // 이 페이지 몫의 자리 (설문 몫은 2027-01-30-1830)
   var MAXP = 2;                           // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
   var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
-  var SRC  = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || null;
+  var SRC  = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || (location.pathname === '/d' ? 'link' : null);   // 짧은 주소로 들어오면 링크 공유로 센다
   var $ = function(id){ return document.getElementById(id); };
   var left = null, n = 1, busy = false;
 
@@ -222,7 +234,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     $('submit').textContent = '신청하는 중…';
     var name = $('name').value.trim();
     fetch(API+'rpc/itneun_supper_create', { method:'POST', headers:HEAD,
-      body: JSON.stringify({ p_name:name, p_companions:n-1, p_phone:digits(), p_email:mail(), p_note:$('note').value.trim() || null, p_src:SRC }) })
+      body: JSON.stringify({ p_name:name, p_companions:n-1, p_phone:digits(), p_email:mail(), p_note:$('note').value.trim() || null, p_src:SRC, p_slot:SLOT }) })
       .then(function(r){ if(!r.ok){ throw new Error(r.status); } return r.json(); })
       .then(function(d){
         busy = false; $('submit').textContent = '신청하기';

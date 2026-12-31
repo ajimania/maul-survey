@@ -433,7 +433,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   var QN = 7;                         // 질문 수
   var fill = $('fill'), back = $('back'), count = $('count');
   var cur = 's-cover';
-  var SRC = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || null;
+  var SRC = (new URLSearchParams(location.search).get('src')||'').toLowerCase() || (location.pathname === '/s' ? 'link' : null);   // 짧은 주소로 들어오면 링크 공유로 센다
   var S = { src:SRC, did:null, visited:null, known:null, recall:null, interest:null, done:null, want:null, finished:true };
   var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
 
