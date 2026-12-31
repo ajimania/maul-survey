@@ -87,9 +87,9 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     <section class="intro">
       <h2>잇는식당은</h2>
       <img src="itneun-img/cover.jpg" alt="잇는식당의 프렌치 어니언스프 플레이트. 달걀 위에 양파잼이 올라가 있다">
-      <p class="t">서울 남가좌동에 있는 식당입니다. 함양에서 기른 양파와 우리밀, 달걀로 음식을 만들고 그 재료를 기른 사람을 소개합니다. 김미지 농부가 기른 닭의 달걀은 데블드에그에 들어갑니다.</p>
+      <p class="t">서울 남가좌동에 있는 식당입니다. 함양에서 기른 양파와 우리밀, 달걀로 음식을 만들고 그 재료를 기른 사람을 소개합니다. 김미지 농부의 달걀은 데블드에그, 고추장파스타에 쓰이고 삶은 달걀로도 판매하고 있어요!</p>
       <h2>잇는저녁에서는</h2>
-      <p class="t">김미지 농부와 한자리에서 저녁을 먹으면서 농장 이야기를 듣고 궁금한 것을 묻습니다. 돌아갈 때는 청미래농장 달걀 10구를 가져갑니다. 잇는식당에 처음 오는 분도 신청할 수 있습니다.</p>
+      <p class="t">김미지 농부와 함께 저녁을 먹으면서 농장 이야기를 들어요. 궁금했던 것도 편하게 물어보세요! 돌아갈 때는 청미래농장 달걀 10구를 챙겨 드려요. 잇는식당에 처음 오는 분도 반갑게 맞이할게요.</p>
     </section>
 
     <dl class="info">
@@ -157,7 +157,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
      명단은 itneun-reserve-admin.html 에서 본다. */
   var API  = 'https://hncuvjrghniwihhfpata.supabase.co/rest/v1/';
   var KEY  = 'sb_publishable_JcCV2PIrJV59VK9ihPCmXg_J0RmJ9AB';
-  var MAIL_URL = '';                      // 안내 메일 스크립트의 웹 앱 주소
+  var MAIL_ON = false;                     // 안내 메일을 켜면 true. 메일은 데이터베이스가 구글 스크립트에 알려 보낸다
   var SLOT = '2027-01-30-1830-page';      // 이 페이지 몫의 자리 (설문 몫은 2027-01-30-1830)
   var MAXP = 2;                           // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
   var HEAD = { 'apikey':KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' };
@@ -211,21 +211,14 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
   $('name').addEventListener('input', check);
   $('mail').addEventListener('input', check);
   function mail(){ return $('mail').value.trim(); }
-  /* 안내 메일을 켜기 전(MAIL_URL 이 빈 값)에는 메일을 보낸다는 문구를 감춘다. */
-  document.querySelectorAll('[data-mail]').forEach(function(el){ el.hidden = (el.dataset.mail === 'on') !== !!MAIL_URL; });
+  /* 안내 메일을 켜기 전(MAIL_ON 이 false)에는 메일을 보낸다는 문구를 감춘다. */
+  document.querySelectorAll('[data-mail]').forEach(function(el){ el.hidden = (el.dataset.mail === 'on') !== MAIL_ON; });
   $('agree').addEventListener('change', check);
   function check(){
     var ok = $('name').value.trim() && /^01\d{8,9}$/.test(digits()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail()) && $('agree').checked;
     $('submit').disabled = !ok || busy;
   }
   function err(msg){ $('err').textContent = msg || ''; $('err').hidden = !msg; }
-
-  /* 안내 메일 — 메일 스크립트(apps-script/itneun-supper-mail.gs)에 신청별 열쇠만 보낸다.
-     이름과 주소는 스크립트가 그 열쇠로 표에서 읽고, 열쇠 하나로 한 통만 보낸다. */
-  function sendMail(key){
-    if(!MAIL_URL || !key){ return; }
-    fetch(MAIL_URL, { method:'POST', mode:'no-cors', keepalive:true, headers:{ 'Content-Type':'text/plain' }, body:key }).catch(function(){});
-  }
 
   $('form').addEventListener('submit', function(e){
     e.preventDefault();
@@ -251,7 +244,6 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
           check(); return;
         }
         $('form').hidden = true; $('seats').textContent = '';
-        sendMail(d.mail_key);
         $('mailto').textContent = mail();
         $('sum').innerHTML =
           '<div><span>이름</span><span></span></div>'+
