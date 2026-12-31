@@ -95,7 +95,7 @@ const Q = {
   want:    { title:'7. 앞으로 함양과 어떤 만남을 이어가고 싶나요?', multi:true,
              opts:[['supper','식재료를 기른 농부와 함께 저녁 먹기'],['box','함양의 먹거리를 집에서 정기적으로 받아보기'],['farm','함양의 농장과 생산 현장 방문하기',1],['trip','함양의 사람과 문화를 알아가는 여행하기'],['stay','함양에서 며칠 살아보기',1],['none','아직 없어요']] },
 };
-const SRC = { table:'식당 테이블 QR', jam:'양파잼 구매자', link:'링크 공유', insta:'인스타그램' };
+const SRC = { table:'식당 테이블 QR', jam:'양파잼 구매자', link:'링크 공유', member:'회원 문자', insta:'인스타그램' };
 const has = (r, k, v) => (r[k] || '').split(',').includes(v);
 const TABLE = ['onion','wheat','egg','farmer'];           // 잇는식당 식탁에 오르는 것
 const recalls = r => TABLE.some(v => has(r,'recall',v));

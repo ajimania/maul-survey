@@ -5,6 +5,7 @@
   ],
   "rewrites": [
     { "source": "/s", "destination": "/itneun-hamyang.html" },
+    { "source": "/m", "destination": "/itneun-hamyang.html" },
     { "source": "/d", "destination": "/itneun-supper.html" }
   ]
 }

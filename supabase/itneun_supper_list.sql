@@ -25,7 +25,7 @@ as $$
            'id', r.id, 'key', r.mail_key,
            'at', to_char(r.created_at at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI'),
            'name', r.name, 'people', 1 + r.companions, 'phone', r.phone, 'email', r.email, 'note', r.note,
-           'from', case r.slot_id when '2027-01-30-1830' then '설문' else '신청 페이지' end,
+           'from', case when r.src = 'member' then '설문(회원 문자)' when r.slot_id = '2027-01-30-1830' then '설문' else '신청 페이지' end,
            'status', case r.status when 'booked' then '신청' else '취소' end,
            'mail', to_char(r.mail_sent_at at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI'),
            'waiting', r.status = 'booked' and r.mail_claim_at is null and r.created_at > now() - interval '1 day'
