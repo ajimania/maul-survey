@@ -69,12 +69,13 @@ do $$
 begin
   if to_regclass('public.itneun_reserve_slot') is not null then
     insert into public.itneun_reserve_slot (id, event_date, starts, ends, label, cap, sort)
-    values ('2027-01-30-1830', '2027-01-30', '18:30', '20:30', '잇는저녁 1월 30일', 20, 10)
+    values ('2027-01-30-1830', '2027-01-30', '18:30', '20:30', '잇는저녁 1월 30일', 10, 10)
     on conflict (id) do nothing;
   end if;
 end $$;
 
--- 정원 바꾸기: update public.itneun_reserve_slot set cap = 16 where id = '2027-01-30-1830';
+-- 정원은 16명이고, 온라인으로는 10명까지 받습니다. cap은 온라인으로 받는 인원입니다.
+-- 인원 바꾸기: update public.itneun_reserve_slot set cap = 16 where id = '2027-01-30-1830';
 -- 마감하기:   update public.itneun_reserve_slot set is_open = false where id = '2027-01-30-1830';
 
 -- 5-2) 신청하면서 남긴 질문
