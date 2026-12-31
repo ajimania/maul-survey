@@ -118,7 +118,8 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
 .agree input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ink)}
 .err{margin:14px 0 0;padding:11px 14px;border-radius:3px;background:#F7E3DD;color:#9C3A22;font-size:14px;font-weight:600}
 .closed{margin:18px 0 0;padding:18px;background:var(--card);border:1px solid var(--line-soft);border-radius:3px;font-size:15px;font-weight:600;text-align:center}
-.fnote{display:block;margin:6px 0 0;font-size:13px;color:var(--muted)}
+.fnote[hidden]{display:none}
+.fnote:not([hidden]){display:block;margin:6px 0 0;font-size:13px;color:var(--muted)}
 .sdone{margin:20px 0 0;padding:22px 20px 18px;background:var(--green-soft);border-radius:3px}
 .sdone h3{margin:0 0 12px}
 .sum{margin:0 0 14px;border-top:1px solid rgba(92,107,63,.25)}
@@ -304,7 +305,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     <label class="f">
       <span>메일 주소</span>
       <input class="inp" id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com">
-      <small class="fnote">신청이 되면 이 주소로 안내 메일을 보냅니다.</small>
+      <small class="fnote" data-mail="on">신청이 되면 이 주소로 안내 메일을 보냅니다.</small>
     </label>
     <label class="f">
       <span>김미지 농부에게 묻고 싶은 것 <small>선택</small></span>
@@ -324,8 +325,9 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     <h3>신청해 주셔서 감사합니다</h3>
     <div class="sum" id="sum"></div>
     <p>참가비는 1월 30일에 잇는식당에서 결제합니다.</p>
-    <p><b id="mailto"></b>로 안내 메일을 보냅니다. 인원이 바뀌거나 오기 어려워지면 그 메일에 편하게 답장해 주세요.</p>
-    <p>메일이 오지 않으면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 알려 주세요.</p>
+    <p data-mail="on"><b id="mailto"></b>로 안내 메일을 보냅니다. 인원이 바뀌거나 오기 어려워지면 그 메일에 편하게 답장해 주세요.</p>
+    <p data-mail="on">메일이 오지 않으면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 알려 주세요.</p>
+    <p data-mail="off">신청을 바꾸거나 취소하려면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 메일을 보내 주세요.</p>
   </div>
   <button type="button" class="cta" id="after" hidden>다음</button>
 </section>
@@ -453,11 +455,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
       S[key] = v.length ? v.join(',') : null;
       next.disabled = !v.length;
       $('sendmsg').textContent = '';
-      /* 하나만 고르는 질문은 고르면 바로 넘어간다 */
-      if(!multi && v.length){
-        var here = cur;
-        setTimeout(function(){ if(cur === here){ go(ORDER[ORDER.indexOf(cur)+1]); } }, 380);
-      }
     });
   });
   $('deck').addEventListener('click', function(e){
@@ -527,6 +524,8 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   $('name').addEventListener('input', check);
   $('mail').addEventListener('input', check);
   function mail(){ return $('mail').value.trim(); }
+  /* 안내 메일을 켜기 전(MAIL_URL 이 빈 값)에는 메일을 보낸다는 문구를 감춘다. */
+  document.querySelectorAll('[data-mail]').forEach(function(el){ el.hidden = (el.dataset.mail === 'on') !== !!MAIL_URL; });
   $('agree').addEventListener('change', check);
   function check(){
     var ok = $('name').value.trim() && /^01\d{8,9}$/.test(digits()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail()) && $('agree').checked;
