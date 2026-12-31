@@ -363,10 +363,9 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   </div>
 
   <div class="links">
-    <a class="cta ghost" id="suplink" href="itneun-supper.html?src=survey" hidden>잇는저녁 1월 30일 신청하기</a>
     <a class="cta ghost" href="https://smartstore.naver.com/it-neun">잇는식당 스마트스토어</a>
   </div>
-  <button type="button" class="again" id="again" hidden>다른 사람이 이어서 답하기</button>
+  <button type="button" class="again" id="again">처음부터 다시 답하기</button>
 </section>
 
 </main>
@@ -380,7 +379,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   var MAIL_URL = '';                      // 안내 메일 스크립트의 웹 앱 주소
   var SLOT = '2027-01-30-1830';       // 잇는저녁 1월 30일 (itneun_reserve_slot)
   var MAXP = 2;                       // 한 번에 신청할 수 있는 인원 (본인 + 동반 1명)
-  var DONE_KEY = 'itneun_hy_done';
 
   var $ = function(id){ return document.getElementById(id); };
   var ORDER = ['s-cover','s-q1','s-q2','s-q3','s-q4','s-q5','s-supper','s-end'];
@@ -405,9 +403,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
         body: JSON.stringify(body) })
       .then(function(r){ return r.ok; })
       .catch(function(){ return false; });
-  }
-  function remember(signed){
-    try{ localStorage.setItem(DONE_KEY, JSON.stringify({ at:Date.now(), signed:!!signed })); }catch(e){}
   }
 
   /* ── 화면 넘기기 ── */
@@ -483,7 +478,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
         $('sendmsg').textContent = '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요. 고른 답은 그대로 있어요.';
         return;
       }
-      remember(false);
       if(S.want && S.want.split(',').indexOf('supper') >= 0){ $('pick').hidden = false; }
       go('s-supper');
       loadSlot();
@@ -491,7 +485,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   });
 
   /* ── 잇는저녁 신청 (설문 답과 다른 표에 저장한다: itneun_reserve · itneun_supper_create) ── */
-  var left = null, n = 1, busy = false, signed = false;
+  var left = null, n = 1, busy = false;
   function shut(text){
     $('ask').hidden = true; $('form').hidden = true;
     $('closed').textContent = text; $('closed').hidden = false;
@@ -543,7 +537,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
     $('ask').hidden = true; $('form').hidden = false;
     $('form').scrollIntoView({ block:'start', behavior:'smooth' });
   });
-  function leave(){ showEnd(false, signed); }
+  function leave(){ showEnd(); }
   $('skip').addEventListener('click', leave);
   $('skip2').addEventListener('click', leave);
   $('after').addEventListener('click', leave);
@@ -578,7 +572,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
           else { err('신청을 저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); }
           check(); return;
         }
-        signed = true; remember(true);
         $('form').hidden = true; $('ask').hidden = true; $('seats').textContent = '';
         sendMail(d.mail_key);
         $('mailto').textContent = mail();
@@ -597,12 +590,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   });
 
   /* ── 마지막 화면 ── */
-  function showEnd(returning, didSign){
-    if(returning){
-      $('endtitle').innerHTML = '이미 답해 주셨어요.<br><em>고맙습니다</em>';
-      $('again').hidden = false;
-      if(!didSign){ $('suplink').hidden = false; }
-    }
+  function showEnd(){
     go('s-end');
     back.hidden = true;
     fetch(API+'itneun_hamyang_public?select=visited,src&finished=is.true', { headers:HEAD })
@@ -618,7 +606,6 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
       }).catch(function(){});
   }
   $('again').addEventListener('click', function(){
-    try{ localStorage.removeItem(DONE_KEY); }catch(e){}
     location.reload();
   });
 
@@ -641,10 +628,7 @@ h3{margin:30px 0 4px;font-size:17px;font-weight:800;line-height:1.5}
   });
 
   /* ── 시작 ── */
-  var doneBefore = null;
-  try{ doneBefore = JSON.parse(localStorage.getItem(DONE_KEY) || 'null'); }catch(e){}
   $('s-cover').classList.add('on');
-  if(doneBefore){ showEnd(true, !!doneBefore.signed); }
 })();
 </script>
 </body>
