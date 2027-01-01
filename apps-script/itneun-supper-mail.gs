@@ -17,7 +17,7 @@ function doPost(e) {
       var failed = null;
       rpc('itneun_supper_rows', { p_keys: keys }).forEach(function (r) {
         if (!r.waiting) { return; }
-        try { mail(r.key); } catch (err) { failed = err; }
+        try { mail(r); } catch (err) { failed = err; }
       });
       list(rpc('itneun_supper_rows', { p_keys: keys }));
       if (failed) { throw failed; }
@@ -37,9 +37,11 @@ function rpc(name, body) {
 }
 
 /* 안내 메일 */
-function mail(key) {
+function mail(r) {
+  var key = r.key;
   var who = rpc('itneun_supper_mail', { p_key: key, p_step: 'claim' });
   if (!who.ok) { return; }
+  who.member = r.from === '설문(회원 문자)';   // 회원 문자 링크로 신청한 사람
   try {
     send(who);
   } catch (err) {
@@ -67,7 +69,7 @@ function body(who) {
     '인원: ' + who.people + '명',
     '참가비: 45,000원 (잇는식당이 준비하는 저녁식사와 청미래농장 달걀 10구 포함)',
     '',
-    '참가비는 그날 잇는식당에서 결제하면 됩니다.',
+    '참가비는 그날 잇는식당에서 결제하면 됩니다.' + (who.member ? ' 잇는식당 회원은 5,000원을 할인합니다.' : ''),
     '인원이 바뀌거나 오기 어려워지면 이 메일에 편하게 답장해 주세요.',
     '',
     '1월 30일 저녁에 반갑게 뵙겠습니다.',

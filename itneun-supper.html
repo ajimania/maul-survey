@@ -38,6 +38,7 @@ p.t{margin:0 0 12px;font-size:14.5px;color:var(--ink-soft)}
 .info div:last-child{border-bottom:0}
 .info dt{flex:none;width:52px;color:var(--muted);font-size:13.5px;padding-top:1px}
 .info dd{margin:0;font-weight:600;min-width:0}
+.info dd .mem{display:block;font-weight:700;color:var(--green)}
 .info dd small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft)}
 .seats{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
 .seats b{color:var(--brick);font-weight:800}
@@ -96,7 +97,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
       <div><dt>날짜</dt><dd>2027년 1월 30일(토)</dd></div>
       <div><dt>시간</dt><dd>저녁 6시 30분 – 8시 30분</dd></div>
       <div><dt>장소</dt><dd>잇는식당<small>서울 서대문구 가재울로4길 39 1층</small></dd></div>
-      <div><dt>참가비</dt><dd>45,000원<small>잇는식당이 준비하는 저녁식사와 청미래농장 달걀 10구 포함 · 현장 결제</small></dd></div>
+      <div><dt>참가비</dt><dd>45,000원<b class="mem">잇는식당 적립회원은 5,000원 할인</b><small>잇는식당이 준비하는 저녁식사와 청미래농장 달걀 10구 포함 · 현장 결제</small></dd></div>
     </dl>
     <p class="seats" id="seats"></p>
 
@@ -141,7 +142,7 @@ footer{margin:34px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
     <div class="done" id="done" hidden>
       <h2>신청해 주셔서 감사합니다</h2>
       <div class="sum" id="sum"></div>
-      <p>참가비는 1월 30일에 잇는식당에서 결제합니다.</p>
+      <p>참가비는 1월 30일에 잇는식당에서 결제합니다. 적립회원은 결제할 때 5,000원을 할인합니다.</p>
       <p data-mail="on"><b id="mailto"></b>로 안내 메일을 보냅니다. 인원이 바뀌거나 오기 어려워지면 그 메일에 편하게 답장해 주세요.</p>
       <p data-mail="on">메일이 오지 않으면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 알려 주세요.</p>
       <p data-mail="off">신청을 바꾸거나 취소하려면 <a href="mailto:operator@commonsworks.kr" style="color:var(--green);font-weight:600">operator@commonsworks.kr</a>로 메일을 보내 주세요.</p>
